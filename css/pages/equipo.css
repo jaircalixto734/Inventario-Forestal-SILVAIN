@@ -202,16 +202,22 @@
 }
 
 /* =============================================
-   3. MENTOR (tarjeta horizontal premium)
+   3. MENTORES (tarjetas horizontales premium)
    ============================================= */
+.mentores-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 30px;
+    max-width: 1120px;
+    margin: 80px auto 0;
+}
+
 .mentor-horizontal {
     position: relative;
-    max-width: 860px;
-    margin: 80px auto 0;
     display: flex;
     align-items: center;
-    gap: 34px;
-    padding: 40px;
+    gap: 26px;
+    padding: 32px 28px;
     border-radius: 30px;
     overflow: hidden;
     color: #fff;
@@ -221,6 +227,13 @@
     border: 1px solid rgba(212, 255, 128, 0.16);
     box-shadow: 0 30px 70px rgba(26, 51, 24, 0.3),
                 inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    transition: transform 0.4s ease, box-shadow 0.4s ease;
+}
+
+.mentor-horizontal:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 38px 80px rgba(26, 51, 24, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
 /* Hoja marca de agua (estilo morichales-watermark del index) */
@@ -228,7 +241,7 @@
     position: absolute;
     right: -46px;
     bottom: -56px;
-    font-size: 13rem;
+    font-size: 11rem;
     color: rgba(212, 255, 128, 0.06);
     transform: rotate(-16deg);
     pointer-events: none;
@@ -238,8 +251,8 @@
 .mentor-foto {
     position: relative;
     z-index: 2;
-    width: 170px;
-    height: 240px;
+    width: 140px;
+    height: 195px;
     flex-shrink: 0;
     padding: 6px;
     border-radius: 20px;
@@ -259,45 +272,48 @@
 .mentor-datos {
     position: relative;
     z-index: 2;
+    min-width: 0;
 }
 
-/* Insignia superior (estilo credit-badge sobre oscuro) */
+/* Insignia superior */
 .mentor-badge {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
+    gap: 7px;
     background: rgba(212, 255, 128, 0.1);
     border: 1px solid rgba(212, 255, 128, 0.25);
     color: #d4ff80;
-    padding: 7px 16px;
+    padding: 6px 14px;
     border-radius: 50px;
-    font-size: 0.72rem;
+    font-size: 0.68rem;
     font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 1.4px;
-    margin-bottom: 16px;
+    letter-spacing: 1.2px;
+    margin-bottom: 14px;
 }
-.mentor-badge .icon { font-size: 0.9rem; }
+.mentor-badge .icon { font-size: 0.85rem; }
 
 .mentor-datos h4 {
-    font-size: clamp(1.3rem, 2.4vw, 1.6rem);
+    font-size: clamp(1.15rem, 1.9vw, 1.4rem);
     font-weight: 800;
     color: #fff;
     margin-bottom: 6px;
+    line-height: 1.2;
 }
 
 .mentor-datos .cargo {
     font-weight: 600;
     color: #d4ff80;
     margin-bottom: 12px;
-    font-size: 0.95rem;
+    font-size: 0.85rem;
+    line-height: 1.4;
 }
 
 .mentor-datos .desc {
     color: rgba(255, 255, 255, 0.78);
-    line-height: 1.7;
-    font-size: 0.92rem;
-    margin-bottom: 18px;
+    line-height: 1.6;
+    font-size: 0.85rem;
+    margin-bottom: 16px;
 }
 
 /* Tags con check (estilo slide-features del index) */
@@ -305,7 +321,7 @@
     list-style: none;
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: 8px;
     margin: 0;
     padding: 0;
 }
@@ -313,13 +329,13 @@
 .mentor-tags li {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    padding: 8px 16px;
+    gap: 6px;
+    padding: 7px 13px;
     border-radius: 50px;
     background: rgba(255, 255, 255, 0.08);
     border: 1px solid rgba(255, 255, 255, 0.16);
     color: rgba(255, 255, 255, 0.88);
-    font-size: 0.78rem;
+    font-size: 0.72rem;
     font-weight: 600;
     transition: all 0.3s ease;
 }
@@ -331,7 +347,7 @@
 }
 
 .mentor-tags .icon {
-    font-size: 0.85rem;
+    font-size: 0.8rem;
     color: #d4ff80;
 }
 
@@ -408,16 +424,23 @@ body.modo-noche .mentor-horizontal {
     }
     .contenedor-foto { height: 380px; }
 
-    .mentor-horizontal {
-        flex-direction: column;
-        text-align: center;
-        padding: 34px 24px;
-        margin: 60px auto 0;
-        gap: 26px;
-    }
-    .mentor-foto { width: 150px; height: 210px; }
-    .mentor-tags { justify-content: center; }
-    .mentor-watermark { font-size: 9rem; right: -30px; bottom: -40px; }
+    .mentores-grid {
+    grid-template-columns: 1fr;
+    max-width: 720px;
+    margin-top: 60px;
+    gap: 24px;
+}
+
+.mentor-horizontal {
+    flex-direction: column;
+    text-align: center;
+    padding: 34px 24px;
+    gap: 22px;
+}
+.mentor-foto { width: 145px; height: 200px; }
+.mentor-datos h4 { font-size: 1.3rem; }
+.mentor-tags { justify-content: center; }
+.mentor-watermark { font-size: 9rem; right: -30px; bottom: -40px; }
 }
 
 @media (max-width: 480px) {

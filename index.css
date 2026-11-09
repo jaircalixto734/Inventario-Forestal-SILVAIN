@@ -1181,6 +1181,228 @@ html {
 }
 
 /* =============================================
+   5.B APOYO EDUCATIVO — SENA
+   ============================================= */
+.sena-section {
+    position: relative;
+    padding: 110px 5% 100px;
+    overflow: hidden;
+    background: linear-gradient(180deg, #eef4ea 0%, #e6efdf 100%);
+}
+
+.sena-section .aurora { z-index: 0; }
+.sena-section .aurora-1 {
+    top: 8%;
+    left: -150px;
+    width: 380px;
+    height: 380px;
+}
+.sena-section .aurora-2 {
+    bottom: 5%;
+    right: -120px;
+    width: 340px;
+    height: 340px;
+}
+
+.sena-section .section-head {
+    position: relative;
+    z-index: 2;
+}
+.sena-section .section-head h2 { color: var(--secondary-color); }
+.sena-section .section-head p { color: var(--text-muted); }
+
+/* --- Tarjeta principal --- */
+.sena-card {
+    position: relative;
+    z-index: 2;
+    max-width: 980px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 44px;
+    align-items: flex-start;
+    padding: 48px;
+    border-radius: 30px;
+    background: var(--card-bg);
+    border: 1px solid rgba(45, 90, 39, 0.1);
+    box-shadow: 0 24px 60px rgba(26, 51, 24, 0.1);
+    transition: transform 0.4s ease, box-shadow 0.4s ease;
+}
+.sena-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 32px 70px rgba(26, 51, 24, 0.16);
+}
+
+/* --- Vitrina del logo --- */
+.sena-media {
+    position: relative;
+    width: 210px;
+    height: 210px;
+    border-radius: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at 30% 25%, #fffef5, #f5efd9);
+    border: 2px dashed #d8cc9a;
+    overflow: hidden;
+    padding: 20px;
+    flex-shrink: 0;
+    transition: transform 0.4s ease;
+}
+.sena-card:hover .sena-media {
+    transform: rotate(-2deg) scale(1.02);
+}
+.sena-media img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+
+/* --- Texto --- */
+.sena-text {
+    position: relative;
+    z-index: 2;
+    min-width: 0;
+}
+.sena-text h3 {
+    color: var(--primary-color);
+    font-size: clamp(1.4rem, 2.6vw, 1.8rem);
+    font-weight: 800;
+    margin: 6px 0 14px;
+    line-height: 1.25;
+}
+.sena-text > p {
+    color: var(--text-muted);
+    line-height: 1.8;
+    font-size: 1rem;
+    margin-bottom: 26px;
+}
+
+/* --- Programas técnicos --- */
+.sena-programs {
+    display: grid;
+    gap: 16px;
+}
+
+.sena-program {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    padding: 18px 20px;
+    border-radius: 18px;
+    background: rgba(129, 182, 34, 0.06);
+    border: 1px solid rgba(45, 90, 39, 0.12);
+    transition: background 0.3s ease, border-color 0.3s ease, transform 0.3s ease;
+}
+.sena-program:hover {
+    background: rgba(129, 182, 34, 0.12);
+    border-color: rgba(129, 182, 34, 0.4);
+    transform: translateX(4px);
+}
+
+.program-icon {
+    flex-shrink: 0;
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #2d5a27, #81b622);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 18px rgba(45, 90, 39, 0.25);
+}
+.program-icon .icon {
+    font-size: 1.3rem;
+    color: #d4ff80;
+}
+
+.sena-program strong {
+    display: block;
+    color: var(--secondary-color);
+    font-size: 0.98rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+    line-height: 1.4;
+}
+.sena-program p {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    line-height: 1.6;
+    margin: 0;
+}
+
+/* =============================================
+   MODO NOCHE — SENA
+   ============================================= */
+body.modo-noche .sena-section {
+    background: linear-gradient(180deg, #0f150f 0%, #121c12 100%);
+}
+body.modo-noche .sena-section .section-head h2 { color: #e8f5e9; }
+body.modo-noche .sena-section .section-head p { color: #a3b899; }
+
+body.modo-noche .sena-card {
+    background: #1a231a;
+    border-color: rgba(212, 255, 128, 0.1);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+}
+body.modo-noche .sena-card:hover {
+    background: #202b20;
+    box-shadow: 0 32px 70px rgba(0, 0, 0, 0.6);
+}
+
+body.modo-noche .sena-media {
+    background: radial-gradient(circle at 30% 25%, #232e23, #1a231a);
+    border-color: #3a4a3a;
+}
+
+body.modo-noche .sena-text h3 { color: #c5e1a5; }
+body.modo-noche .sena-text > p { color: #b8c8b8; }
+
+body.modo-noche .sena-program {
+    background: rgba(212, 255, 128, 0.04);
+    border-color: rgba(212, 255, 128, 0.1);
+}
+body.modo-noche .sena-program:hover {
+    background: rgba(212, 255, 128, 0.08);
+    border-color: rgba(212, 255, 128, 0.25);
+}
+body.modo-noche .sena-program strong { color: #e8f5e9; }
+body.modo-noche .sena-program p { color: #a3b899; }
+
+/* =============================================
+   RESPONSIVO — SENA
+   ============================================= */
+@media (max-width: 1024px) {
+    .sena-card {
+        gap: 32px;
+        padding: 40px 32px;
+    }
+    .sena-media { width: 180px; height: 180px; }
+}
+
+@media (max-width: 768px) {
+    .sena-section { padding: 90px 5% 80px; }
+    .sena-card {
+        grid-template-columns: 1fr;
+        justify-items: center;
+        text-align: center;
+        padding: 40px 26px;
+        gap: 28px;
+    }
+    .sena-media { width: 170px; height: 170px; }
+    .sena-text { text-align: left; }
+    .sena-text h3 { text-align: center; }
+    .sena-text > p { text-align: center; }
+}
+
+@media (max-width: 420px) {
+    .sena-card { padding: 30px 20px; }
+    .sena-program { padding: 14px 16px; }
+    .program-icon { width: 40px; height: 40px; }
+    .program-icon .icon { font-size: 1.15rem; }
+}
+
+/* =============================================
    6. AUTOR — Jair Calixto Hernández
    ============================================= */
 .author-section {

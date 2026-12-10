@@ -1,6 +1,8 @@
-<!-- Aquí puedes poner tu logo centrado -->
+<!-- Aquí puedes poner tus logos centrados -->
 <p align="center">
-  <img src="./imagenes/silvainjbp.png" alt="Logo SILVAIN" width="200"/>
+  <img src="./imagenes/logo-colegio.png" alt="Logo Colegio" width="120"/>
+  <img src="./imagenes/silvainjbp.png" alt="Logo SILVAIN" width="150"/>
+  <img src="./imagenes/silvain-ai.png" alt="Logo SILVAIN AI" width="120"/>
 </p>
 
 <h1 align="center">🌳 SILVAIN: Sistema de Gestión Digital y Pedagogía Interactiva</h1>
@@ -19,9 +21,24 @@
 
 **SILVAIN** es un ecosistema digital diseñado para valorar la biodiversidad arbórea de la Institución Educativa Jesús Bernal Pinzón (Maní, Casanare). Este proyecto fue desarrollado como parte de la **Técnica en Conservación de Recursos Naturales** del Servicio Nacional de Aprendizaje (SENA), combinando la ciencia forestal con el desarrollo de software para crear una experiencia educativa transformadora.
 
-## 🎯 Propósito del Proyecto
+---
 
-El objetivo central es fortalecer la conciencia ambiental de la comunidad educativa. A través de una Aplicación Web Progresiva (PWA), los estudiantes pueden escanear códigos QR en los árboles del colegio y acceder a información técnica traducida a un lenguaje pedagógico y dinámico, apoyado por un asistente de Inteligencia Artificial.
+## 🚀 Prueba la Aplicación Web
+
+Puedes acceder a la plataforma SILVAIN directamente desde tu navegador o instalarla en tu dispositivo móvil como una PWA.
+
+<p align="center">
+  <a href="AQUÍ_VA_TU_ENLACE_A_LA_WEB" target="_blank">
+    <img src="https://img.shields.io/badge/Visitar_SILVAIN_Web-0055A4?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Visitar SILVAIN Web">
+  </a>
+</p>
+
+### 🔍 Encuéntranos en Google
+El proyecto tiene presencia en los motores de búsqueda. Puedes buscar **"SILVAIN Institución Educativa Jesús Bernal Pinzón"** y encontrarás nuestro sitio web posicionado.
+
+<p align="center">
+  <img src="./imagenes/captura-google.png" alt="Búsqueda en Google" width="80%" style="border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1);">
+</p>
 
 ---
 
@@ -33,6 +50,18 @@ El objetivo central es fortalecer la conciencia ambiental de la comunidad educat
       <img src="./imagenes/captura-pwa.png" alt="Vista Móvil PWA" width="100%"><br>
       <b>📱 PWA Mobile-First</b><br>
       <i>Diseño responsivo, modo día/noche y funcionamiento offline.</i>
+    </td>
+    <td align="center" width="50%">
+      <img src="./imagenes/captura-inventario.png" alt="Inventario Forestal" width="100%"><br>
+      <b>🌳 Inventario Forestal Digital</b><br>
+      <i>28 especies documentadas con fichas técnicas y galería fotográfica.</i>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./imagenes/captura-mapa.png" alt="Mapa del Colegio" width="100%"><br>
+      <b>🗺️ Mapa Interactivo</b><br>
+      <i>Ubicación geográfica de los árboles dentro del campus.</i>
     </td>
     <td align="center" width="50%">
       <img src="./imagenes/captura-qr.png" alt="Sistema QR" width="100%"><br>
@@ -69,37 +98,54 @@ El objetivo central es fortalecer la conciencia ambiental de la comunidad educat
 
 <table align="center" border="0">
   <tr>
-    <td align="center" width="33%">
-      <img src="./imagenes/jaircalixtoh (index).jpg" alt="Jair Calixto" width="120" style="border-radius:50%;"/><br>
+    <td align="center" width="50%">
+      <img src="./imagenes/jaircalixtoh.jpg" alt="Jair Calixto" width="120" style="border-radius:50%;"/><br>
       <b>Jair Calixto Hernández</b><br>
       <i>Líder del Proyecto y Desarrollador</i>
     </td>
-    <td align="center" width="33%">
+    <td align="center" width="50%">
       <img src="./imagenes/sara.jpg" alt="Sara Ávila" width="120" style="border-radius:50%;"/><br>
       <b>Sara Margarita Ávila Lara</b><br>
       <i>Fotógrafa y Recolectora de Campo</i>
     </td>
-    <td align="center" width="33%">
+  </tr>
+  <tr>
+    <td align="center" width="50%">
       <img src="./imagenes/diego.jpg" alt="Diego Hernández" width="120" style="border-radius:50%;"/><br>
       <b>Diego Alejandro Hernández Daza</b><br>
       <i>Recolector de Datos (DAP y Altura)</i>
     </td>
+    <td align="center" width="50%">
+      <img src="./imagenes/edwin.jpg" alt="Edwin Ricaurte" width="120" style="border-radius:50%;"/><br>
+      <b>Edwin Ricaurte Avella</b><br>
+      <i>Docente Asesor</i>
+    </td>
   </tr>
 </table>
 
-### 🤝 Colaboradores y Aliados
+### 🤝 Alianzas Institucionales
 
 <table align="center" border="0">
   <tr>
     <td align="center" width="50%">
-      <img src="./imagenes/sena.png" alt="SENA" height="60"/><br>
-      <b>Docente Asesor:</b> Edwin Ricaurte Avella<br>
-      <i>SENA - Institución Educativa Jesús Bernal Pinzón</i>
+      <img src="./imagenes/logo-colegio.png" alt="Institución Educativa" height="70"/><br>
+      <b>Institución Educativa Jesús Bernal Pinzón</b>
     </td>
+    <td align="center" width="50%">
+      <img src="./imagenes/sena.png" alt="SENA" height="60"/><br>
+      <b>Servicio Nacional de Aprendizaje (SENA)</b>
+    </td>
+  </tr>
+  <tr>
     <td align="center" width="50%">
       <img src="./imagenes/fundacion-morichales.png" alt="Fundación Morichales" height="60"/><br>
       <b>Fundación Morichales de Colombia</b><br>
-      <i>Financiación de las placas para los códigos QR</i>
+      <i>Financiación de las placas QR</i>
+    </td>
+    <td align="center" width="50%">
+      <img src="./imagenes/silvain-ai.png" alt="SILVAIN AI" height="60"/><br>
+      <b>SILVAIN AI</b><br>
+      <i>Motor de Inteligencia Artificial</i>
     </td>
   </tr>
 </table>

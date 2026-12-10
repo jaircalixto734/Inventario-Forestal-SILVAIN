@@ -47,7 +47,7 @@ El proyecto tiene presencia en los motores de búsqueda. Puedes buscar **"Invent
 <table align="center" border="0">
   <tr>
     <td align="center" width="50%">
-      <img src="./imagenes/captura-pwa.png" alt="Vista Móvil PWA" width="100%"><br>
+      <img src="./imagenes/captura-pwa.png" alt="Vista Móvil PWA" width="50%"><br>
       <b>📱 PWA Mobile-First</b><br>
       <i>Diseño responsivo, modo día/noche y funcionamiento offline.</i>
     </td>

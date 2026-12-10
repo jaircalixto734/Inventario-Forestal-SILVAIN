@@ -34,7 +34,7 @@ Puedes acceder a la plataforma SILVAIN directamente desde tu navegador o instala
 </p>
 
 ### 🔍 Encuéntranos en Google
-El proyecto tiene presencia en los motores de búsqueda. Puedes buscar **"SILVAIN Institución Educativa Jesús Bernal Pinzón"** y encontrarás nuestro sitio web posicionado.
+El proyecto tiene presencia en los motores de búsqueda. Puedes buscar **"Inventario Forestal JBP"** y encontrarás nuestro sitio web posicionado.
 
 <p align="center">
   <img src="./imagenes/captura-google.png" alt="Búsqueda en Google" width="80%" style="border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1);">

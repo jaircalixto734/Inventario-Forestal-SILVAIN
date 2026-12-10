@@ -71,11 +71,12 @@ const BASE = 'http://localhost:8123';
   const ficha = await page.evaluate(() => ({
     title: (document.querySelector('h1, .ficha-title, #arbolNombre') || {}).textContent || document.title,
     bodyLen: document.body.innerHTML.length,
+    docTitle: document.title,
     tieneQuiz: !!document.querySelector('#quizModal, .quiz-container, [id*="quiz"]'),
     imgsCargadas: [...document.querySelectorAll('img')].filter((i) => i.complete && i.naturalWidth > 0).length,
     imgsTotales: document.querySelectorAll('img').length,
   }));
-  check('OFFLINE · Ficha de árbol abre con contenido', ficha.bodyLen > 5000 && /erecure|Merecure/.test(ficha.title + document.title || '') === true || ficha.bodyLen > 5000, ficha);
+  check('OFFLINE · Ficha de árbol abre con contenido', ficha.bodyLen > 5000 && /erecure|Merecure/i.test((ficha.title || '') + ' ' + (ficha.docTitle || '')), ficha);
   check('OFFLINE · Imágenes de la ficha servidas desde caché', ficha.imgsCargadas >= Math.min(2, ficha.imgsTotales), { imgsCargadas: ficha.imgsCargadas, imgsTotales: ficha.imgsTotales });
   const errFicha = errors.filter((e) => !/net::ERR|favicon|clarity|googletagmanager/i.test(e));
   check('OFFLINE · Ficha sin errores JS', errFicha.length === 0, errFicha.slice(0, 3));

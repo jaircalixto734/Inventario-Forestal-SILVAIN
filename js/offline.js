@@ -35,10 +35,24 @@
             var newWorker = reg.installing;
             if (!newWorker) return;
             newWorker.addEventListener('statechange', function () {
-              if (newWorker.state === 'activated' && navigator.serviceWorker.controller) {
+              if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                // Hay una versión nueva lista: se activa y la app se recarga
+                // UNA sola vez para quedar idéntica al modo online.
+                try { newWorker.postMessage({ type: 'SILVAIN_SKIP_WAITING' }); } catch (e) {}
+              }
+              if (newWorker.state === 'activated') {
                 console.log('[SILVAIN PWA] Nueva versión activada.');
               }
             });
+          });
+
+          // Cuando un nuevo SW toma el control, recargar la página (una vez
+          // por sesión) para que precargue los recursos de la nueva versión.
+          navigator.serviceWorker.addEventListener('controllerchange', function () {
+            if (window.__silvainRecargadoPorUpdate) return;
+            window.__silvainRecargadoPorUpdate = true;
+            console.log('[SILVAIN PWA] Actualización aplicada — recargando.');
+            window.location.reload();
           });
 
           // Revisar periódicamente si hay nueva versión del sw.js
@@ -213,7 +227,8 @@
     'Cuando vuelva la conexión, escríbeme de nuevo. 🌿';
 
   function esUrlChatIA(url) {
-    return /\/api\/chat(\?|$)/.test(String(url || ''));
+    var u = String(url || '');
+    return /\/api\/chat(\?|$)/.test(u) || /(^|\/)chat(\?|$)/.test(u.replace(/^https?:\/\/[^/]+/, ''));
   }
 
   /* ------------------------------------------------------------------
@@ -223,6 +238,7 @@
      está offline (o el servidor no responde), devolvemos el aviso
      "requiere internet" con el mismo formato JSON que esperan los chats
      ({ reply }), sin tocar ia-chatbot.js ni ficha-silvain-chat.js.
+     Además parchamos XMLHttpRequest por si algún chat usara XHR.
      ------------------------------------------------------------------ */
   function parcharChatOffline() {
     if (!window.fetch) return;
@@ -230,7 +246,12 @@
 
     window.fetch = function (input, init) {
       var url = typeof input === 'string' ? input : (input && input.url) || '';
-      var method = (init && init.method) || (input && input.method) || 'GET';
+      var method = 'GET';
+      try {
+        method = (init && init.method) ||
+          (typeof Request !== 'undefined' && input instanceof Request ? input.method : '') ||
+          (input && input.method) || 'GET';
+      } catch (e) {}
 
       var esChatIA = esUrlChatIA(url) && String(method).toUpperCase() === 'POST';
 

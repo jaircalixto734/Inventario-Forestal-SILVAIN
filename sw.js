@@ -23,7 +23,7 @@
 
 'use strict';
 
-const VERSION = 'v2026.10.14.1';
+const VERSION = 'v2026.12.11.1';
 const CACHE_CORE = 'silvain-core-' + VERSION;      // páginas + assets críticos
 const CACHE_ASSETS = 'silvain-assets-' + VERSION;  // imagenes y medios
 const CACHE_RUNTIME = 'silvain-runtime-' + VERSION; // fuentes/CDN externos
@@ -120,7 +120,6 @@ const RECURSOS_LOCALES = [
   "./imagenes/colegio7.jpeg",
   "./imagenes/colegio8.jpeg",
   "./imagenes/colegio9.jpeg",
-  "./imagenes/diego.jpeg",
   "./imagenes/edwin.jpg",
   "./imagenes/foto1.jpeg",
   "./imagenes/foto2.jpeg",
@@ -239,7 +238,6 @@ const RECURSOS_LOCALES = [
   "./imagenes/saman7.jpeg",
   "./imagenes/saman8.jpeg",
   "./imagenes/saman9.jpeg",
-  "./imagenes/sara.jpeg",
   "./imagenes/servicios ecosistemicos.png",
   "./imagenes/servicios ecosistemicos2.png",
   "./imagenes/silvain1.jpeg",
@@ -265,6 +263,105 @@ const RECURSOS_LOCALES = [
   "./js/offline.js",
   "./js/perfil.js",
   "./js/tree-tokens.js"
+,
+  "./imagenes/africana2.jpeg",
+  "./imagenes/africana3.jpeg",
+  "./imagenes/africana4.jpeg",
+  "./imagenes/africana5.jpg",
+  "./imagenes/alejandro.jpg",
+  "./imagenes/almendro10.jpg",
+  "./imagenes/almendro11.jpg",
+  "./imagenes/almendro12.jpg",
+  "./imagenes/almendro13.jpg",
+  "./imagenes/almendro6.jpg",
+  "./imagenes/almendro7.jpg",
+  "./imagenes/almendro8.jpg",
+  "./imagenes/almendro9.jpg",
+  "./imagenes/amarillo1.jpg",
+  "./imagenes/amarillo2.jpg",
+  "./imagenes/amarillo3.jpg",
+  "./imagenes/amarillo4.jpg",
+  "./imagenes/amarillo5.jpg",
+  "./imagenes/amarillo6.jpg",
+  "./imagenes/amarillo7.jpg",
+  "./imagenes/amarillo8.jpg",
+  "./imagenes/areca8.jpg",
+  "./imagenes/areca9.jpg",
+  "./imagenes/cica6.jpg",
+  "./imagenes/cica7.jpg",
+  "./imagenes/coco6.jpg",
+  "./imagenes/coco7.jpg",
+  "./imagenes/coco8.jpg",
+  "./imagenes/diego.jpg",
+  "./imagenes/guama10.jpg",
+  "./imagenes/guama11.jpg",
+  "./imagenes/guama12.jpg",
+  "./imagenes/guama13.jpg",
+  "./imagenes/guama14.jpg",
+  "./imagenes/guama15.jpg",
+  "./imagenes/guama5.jpg",
+  "./imagenes/guama6.jpg",
+  "./imagenes/guama7.jpg",
+  "./imagenes/guama8.jpg",
+  "./imagenes/guama9.jpg",
+  "./imagenes/leucaena1.jpeg",
+  "./imagenes/leucaena10.jpeg",
+  "./imagenes/leucaena2.jpeg",
+  "./imagenes/leucaena3.jpeg",
+  "./imagenes/leucaena4.jpeg",
+  "./imagenes/leucaena5.jpeg",
+  "./imagenes/leucaena6.jpeg",
+  "./imagenes/leucaena7.jpeg",
+  "./imagenes/leucaena8.jpeg",
+  "./imagenes/leucaena9.jpeg",
+  "./imagenes/mamoncillo10.jpg",
+  "./imagenes/mamoncillo4.jpg",
+  "./imagenes/mamoncillo5.jpg",
+  "./imagenes/mamoncillo6.jpg",
+  "./imagenes/mamoncillo7.jpg",
+  "./imagenes/mamoncillo8.jpg",
+  "./imagenes/mamoncillo9.jpg",
+  "./imagenes/oiti10.jpg",
+  "./imagenes/oiti11.jpg",
+  "./imagenes/oiti12.jpg",
+  "./imagenes/oiti9.jpg",
+  "./imagenes/palocruz10.jpg",
+  "./imagenes/palocruz11.jpg",
+  "./imagenes/palocruz12.jpg",
+  "./imagenes/palocruz9.jpg",
+  "./imagenes/real10.jpg",
+  "./imagenes/real11.jpg",
+  "./imagenes/real12.jpg",
+  "./imagenes/real13.jpg",
+  "./imagenes/real14.jpg",
+  "./imagenes/real8.jpg",
+  "./imagenes/real9.jpg",
+  "./imagenes/saman11.jpg",
+  "./imagenes/saman12.jpg",
+  "./imagenes/saman13.jpg",
+  "./imagenes/saman14.jpg",
+  "./imagenes/saman15.jpg",
+  "./imagenes/saman16.jpg",
+  "./imagenes/saman17.jpg",
+  "./imagenes/sara.jpg",
+  "./imagenes/sena.png",
+  "./imagenes/trompillo3.jpg",
+  "./imagenes/trompillo4.jpg",
+  "./imagenes/trompillo5.jpg",
+  "./imagenes/vanarena10.jpeg",
+  "./imagenes/vanarena10.jpg",
+  "./imagenes/vanarena11.jpg",
+  "./imagenes/vanarena12.jpg",
+  "./imagenes/vanarena13.jpg",
+  "./imagenes/vanarena3.jpeg",
+  "./imagenes/vanarena4.jpeg",
+  "./imagenes/vanarena5.jpeg",
+  "./imagenes/vanarena6.jpeg",
+  "./imagenes/vanarena7.jpeg",
+  "./imagenes/vanarena8.jpeg",
+  "./imagenes/vanarena9.jpeg",
+  "./imagenes/vanarena9.jpg",
+  "./js/registro-campo.js",
 ];
 
 /* ---------------------------------------------------------------- install */
@@ -376,11 +473,19 @@ async function responderPagina(event) {
 
 async function responderEstatico(event) {
   const request = event.request;
-  const esPropio = new URL(request.url).origin === self.location.origin;
-  const cacheName = /\.(jpe?g|png|gif|svg|webp|ico|mp4)$/i.test(request.url)
+  const url = new URL(request.url);
+  const esPropio = url.origin === self.location.origin;
+  const cacheName = /\.(jpe?g|png|gif|svg|webp|ico|mp4)$/i.test(url.pathname)
     ? CACHE_ASSETS : (esPropio ? CACHE_CORE : CACHE_RUNTIME);
 
-  const cached = await caches.match(request);
+  // Candidatos: petición exacta, sin query (ficha-arbol.html?arbol=x usa la
+  // misma copia cacheada) y ruta absoluta — así el precache con './' siempre
+  // coincide aunque el navegador pida '/js/datos_arboles.js?...' etc.
+  const sinQuery = new Request(url.origin + url.pathname, { method: 'GET' });
+  const cached =
+    (await caches.match(sinQuery)) ||
+    (await caches.match(request)) ||
+    (esPropio ? await caches.match('./' + url.pathname.split('/').pop()) : null);
   if (cached) {
     // Revalidar en segundo plano (solo archivos propios)
     if (esPropio) {
@@ -399,14 +504,18 @@ async function responderEstatico(event) {
     const resp = await fetch(request.clone());
     if (resp && (resp.ok || resp.type === 'opaque')) {
       const c = await caches.open(cacheName);
-      c.put(request, resp.clone()).catch(() => {});
+      c.put(sinQuery, resp.clone()).catch(() => {});
     }
     return resp;
   } catch (err) {
     // Imagen no cacheada y sin red: devolver vacío (la web muestra el SVG alterno)
-    if (/\.(png|jpe?g)$/i.test(request.url)) {
+    if (/\.(png|jpe?g|gif|svg|webp)$/i.test(url.pathname)) {
       return new Response('', { status: 503 });
     }
+    // Recurso propio crítico sin red y fuera del precache → página local de aviso
+    if (!esPropio) throw err;
+    const offline = await caches.match('./offline.html');
+    if (offline) return offline;
     throw err;
   }
 }
@@ -424,5 +533,25 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(responderPagina(event));
   } else {
     event.respondWith(responderEstatico(event));
+  }
+});
+
+/* --------------------------------------------------------- mensajes SW */
+/* La página puede pedir "actualizar ya": el nuevo SW se activa y, con
+   clients.claim(), toma el control; js/offline.js recarga la app para
+   que quede exactamente igual que en modo online. */
+self.addEventListener('message', (event) => {
+  if (!event.data) return;
+  if (event.data.type === 'SILVAIN_SKIP_WAITING') {
+    self.skipWaiting();
+  }
+  if (event.data.type === 'SILVAIN_PRECACHE') {
+    // Precache dinámico: la app avisa de recursos nuevos visitados online
+    const urls = Array.isArray(event.data.urls) ? event.data.urls : [];
+    event.waitUntil(
+      caches.open(CACHE_CORE).then((c) =>
+        Promise.allSettled(urls.map((u) => c.add(new Request('./' + String(u).replace(/^\.?\//, ''), { cache: 'reload' }))))
+      )
+    );
   }
 });

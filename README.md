@@ -59,12 +59,12 @@ El proyecto tiene presencia en los motores de búsqueda. Puedes buscar **"Invent
   </tr>
   <tr>
     <td align="center" width="50%">
-      <img src="./imagenes/captura-mapa.png" alt="Mapa del Colegio" width="100%"><br>
+      <img src="./imagenes/captura-mapa.png" alt="Mapa del Colegio" width="50%"><br>
       <b>🗺️ Mapa Interactivo</b><br>
       <i>Ubicación geográfica de los árboles dentro del campus.</i>
     </td>
     <td align="center" width="50%">
-      <img src="./imagenes/captura-qr.png" alt="Sistema QR" width="100%"><br>
+      <img src="./imagenes/captura-qr.png" alt="Sistema QR" width="50%"><br>
       <b>🔗 Sistema de Códigos QR</b><br>
       <i>Placas físicas que enlazan al instante con la ficha técnica digital.</i>
     </td>
@@ -76,7 +76,7 @@ El proyecto tiene presencia en los motores de búsqueda. Puedes buscar **"Invent
       <i>Estimación de biomasa y carbono mediante ecuaciones alométricas (IDEAM).</i>
     </td>
     <td align="center" width="50%">
-      <img src="./imagenes/captura-chatbot.png" alt="Chatbot SILVAIN AI" width="100%"><br>
+      <img src="./imagenes/captura-chatbot.png" alt="Chatbot SILVAIN AI" width="50%"><br>
       <b>🤖 Chatbot SILVAIN AI</b><br>
       <i>Asistente virtual con IA (Gemini) para resolver dudas en tiempo real.</i>
     </td>

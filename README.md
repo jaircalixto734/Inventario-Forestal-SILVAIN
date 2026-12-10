@@ -1,6 +1,6 @@
 <!-- Aquí puedes poner tu logo centrado -->
 <p align="center">
-  <img src="./assets/logo-silvain.png" alt="Logo SILVAIN" width="200"/>
+  <img src="./imagenes/silvainjbp.png" alt="Logo SILVAIN" width="200"/>
 </p>
 
 <h1 align="center">🌳 SILVAIN: Sistema de Gestión Digital y Pedagogía Interactiva</h1>
@@ -27,29 +27,27 @@ El objetivo central es fortalecer la conciencia ambiental de la comunidad educat
 
 ## 📸 Galería de Funciones
 
-*(Reemplaza las rutas de las imágenes con tus capturas de pantalla reales)*
-
 <table align="center" border="0">
   <tr>
     <td align="center" width="50%">
-      <img src="./assets/captura-pwa.png" alt="Vista Móvil PWA" width="100%"><br>
+      <img src="./imagenes/captura-pwa.png" alt="Vista Móvil PWA" width="100%"><br>
       <b>📱 PWA Mobile-First</b><br>
       <i>Diseño responsivo, modo día/noche y funcionamiento offline.</i>
     </td>
     <td align="center" width="50%">
-      <img src="./assets/captura-qr.png" alt="Sistema QR" width="100%"><br>
+      <img src="./imagenes/captura-qr.png" alt="Sistema QR" width="100%"><br>
       <b>🔗 Sistema de Códigos QR</b><br>
       <i>Placas físicas que enlazan al instante con la ficha técnica digital.</i>
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
-      <img src="./assets/captura-calculadora.png" alt="Calculadora de Carbono" width="100%"><br>
+      <img src="./imagenes/captura-calculadora.png" alt="Calculadora de Carbono" width="100%"><br>
       <b>🧮 Calculadora de Carbono</b><br>
       <i>Estimación de biomasa y carbono mediante ecuaciones alométricas (IDEAM).</i>
     </td>
     <td align="center" width="50%">
-      <img src="./assets/captura-chatbot.png" alt="Chatbot SILVAIN AI" width="100%"><br>
+      <img src="./imagenes/captura-chatbot.png" alt="Chatbot SILVAIN AI" width="100%"><br>
       <b>🤖 Chatbot SILVAIN AI</b><br>
       <i>Asistente virtual con IA (Gemini) para resolver dudas en tiempo real.</i>
     </td>
@@ -65,13 +63,6 @@ El objetivo central es fortalecer la conciencia ambiental de la comunidad educat
 *   **Entorno de Desarrollo:** Visual Studio Code, Node.js.
 *   **Control de Versiones y Pruebas:** Git, GitHub, Puppeteer (pruebas automatizadas de caché y modo offline).
 
-## 📊 Impacto y Resultados
-
-La validación social se realizó con estudiantes de grado décimo a través de un taller pedagógico:
-*   **Aceptación del sistema:** El **100%** de los participantes consideró que la plataforma les ayudaría a aprender.
-*   **Calificación promedio:** **4.88 / 5**.
-*   **Comprensión del cálculo de carbono:** Incremento del **12% al 62%** en el nivel alto de comprensión tras usar la herramienta.
-
 ---
 
 ## 👥 Equipo de Trabajo
@@ -79,17 +70,17 @@ La validación social se realizó con estudiantes de grado décimo a través de 
 <table align="center" border="0">
   <tr>
     <td align="center" width="33%">
-      <img src="./assets/foto-jair.jpg" alt="Jair Calixto" width="120" style="border-radius:50%;"/><br>
+      <img src="./imagenes/jaircalixtoh (index).jpg" alt="Jair Calixto" width="120" style="border-radius:50%;"/><br>
       <b>Jair Calixto Hernández</b><br>
       <i>Líder del Proyecto y Desarrollador</i>
     </td>
     <td align="center" width="33%">
-      <img src="./assets/foto-sara.jpg" alt="Sara Ávila" width="120" style="border-radius:50%;"/><br>
+      <img src="./imagenes/sara.jpg" alt="Sara Ávila" width="120" style="border-radius:50%;"/><br>
       <b>Sara Margarita Ávila Lara</b><br>
       <i>Fotógrafa y Recolectora de Campo</i>
     </td>
     <td align="center" width="33%">
-      <img src="./assets/foto-diego.jpg" alt="Diego Hernández" width="120" style="border-radius:50%;"/><br>
+      <img src="./imagenes/diego.jpg" alt="Diego Hernández" width="120" style="border-radius:50%;"/><br>
       <b>Diego Alejandro Hernández Daza</b><br>
       <i>Recolector de Datos (DAP y Altura)</i>
     </td>
@@ -101,15 +92,17 @@ La validación social se realizó con estudiantes de grado décimo a través de 
 <table align="center" border="0">
   <tr>
     <td align="center" width="50%">
-      <img src="./assets/logo-sena.png" alt="SENA" height="60"/><br>
+      <img src="./imagenes/sena.png" alt="SENA" height="60"/><br>
       <b>Docente Asesor:</b> Edwin Ricaurte Avella<br>
       <i>SENA - Institución Educativa Jesús Bernal Pinzón</i>
     </td>
     <td align="center" width="50%">
-      <img src="./assets/logo-morichales.png" alt="Fundación Morichales" height="60"/><br>
+      <img src="./imagenes/fundacion-morichales.png" alt="Fundación Morichales" height="60"/><br>
       <b>Fundación Morichales de Colombia</b><br>
       <i>Financiación de las placas para los códigos QR</i>
     </td>
   </tr>
 </table>
 
+---
+*Este proyecto se alinea con los Proyectos Ambientales Escolares (PRAE) instituidos por el Ministerio de Educación Nacional de Colombia, promoviendo una educación ambiental transformadora.*

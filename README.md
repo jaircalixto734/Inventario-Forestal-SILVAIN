@@ -1,8 +1,8 @@
 <!-- Aquí puedes poner tus logos centrados -->
 <p align="center">
-  <img src="./imagenes/logo-colegio.png" alt="Logo Colegio" width="120"/>
+  <img src="./imagenes/logojbp1.png" alt="Logo Colegio" width="120"/>
   <img src="./imagenes/silvainjbp.png" alt="Logo SILVAIN" width="150"/>
-  <img src="./imagenes/silvain-ai.png" alt="Logo SILVAIN AI" width="120"/>
+  <img src="./imagenes/silvainai2.png" alt="Logo SILVAIN AI" width="120"/>
 </p>
 
 <h1 align="center">🌳 SILVAIN: Sistema de Gestión Digital y Pedagogía Interactiva</h1>
@@ -28,7 +28,7 @@
 Puedes acceder a la plataforma SILVAIN directamente desde tu navegador o instalarla en tu dispositivo móvil como una PWA.
 
 <p align="center">
-  <a href="AQUÍ_VA_TU_ENLACE_A_LA_WEB" target="_blank">
+  <a href="https://inventarioforestaljbp.vercel.app/" target="_blank">
     <img src="https://img.shields.io/badge/Visitar_SILVAIN_Web-0055A4?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Visitar SILVAIN Web">
   </a>
 </p>
@@ -128,7 +128,7 @@ El proyecto tiene presencia en los motores de búsqueda. Puedes buscar **"SILVAI
 <table align="center" border="0">
   <tr>
     <td align="center" width="50%">
-      <img src="./imagenes/logo-colegio.png" alt="Institución Educativa" height="70"/><br>
+      <img src="./imagenes/logojbp1.png" alt="Institución Educativa" height="70"/><br>
       <b>Institución Educativa Jesús Bernal Pinzón</b>
     </td>
     <td align="center" width="50%">
@@ -143,7 +143,7 @@ El proyecto tiene presencia en los motores de búsqueda. Puedes buscar **"SILVAI
       <i>Financiación de las placas QR</i>
     </td>
     <td align="center" width="50%">
-      <img src="./imagenes/silvain-ai.png" alt="SILVAIN AI" height="60"/><br>
+      <img src="./imagenes/silvainai2.png" alt="SILVAIN AI" height="60"/><br>
       <b>SILVAIN AI</b><br>
       <i>Motor de Inteligencia Artificial</i>
     </td>

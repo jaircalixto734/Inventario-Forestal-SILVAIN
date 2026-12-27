@@ -1,7 +1,7 @@
 /* =============================================
    SILVAIN · PERFIL DEL GUARDIÁN
-   Sistema de XP, Rangos, Eco-Misiones y Certificado Digital
-   Todo el progreso se guarda en localStorage (sin servidores)
+   Sistema de XP, Rangos, Eco-Misiones, Medallas,
+   Respaldo localStorage y Certificado Digital
    ============================================= */
 
 (function () {
@@ -10,49 +10,68 @@
     var STORAGE_KEY = 'silvain_medals'; // Compatible con js/gamificacion.js
 
     // ---------- Configuración de XP ----------
-    var XP_SCAN = 100;      // +100 XP por cada árbol escaneado (nueva medalla)
+    var XP_SCAN = 100;       // +100 XP por cada árbol escaneado (nueva medalla)
     var XP_QUIZ_PASSED = 50; // +50 XP al aprobar (>=70%) el quiz de una ficha
 
     // ---------- Rangos ("Evolución del Guardián") ----------
     var RANGOS = [
-        { nombre: 'Semilla Curiosa', icono: 'fa-seedling', min: 0, max: 399, color: '#8bc34a' },
-        { nombre: 'Explorador del Bosque', icono: 'fa-hiking', min: 400, max: 899, color: '#26a69a' },
-        { nombre: 'Guardián del Carbono', icono: 'fa-shield-alt', min: 900, max: 1399, color: '#ffb300' },
-        { nombre: 'Maestro Botánico JBP', icono: 'fa-crown', min: 1400, max: Infinity, color: '#ab47bc' }
+        { nombre: 'Semilla Curiosa', icono: 'fa-seedling', min: 0, max: 399, color: '#7cb342' },
+        { nombre: 'Explorador del Bosque', icono: 'fa-person-hiking', min: 400, max: 899, color: '#26a69a' },
+        { nombre: 'Guardián del Carbono', icono: 'fa-shield-halved', min: 900, max: 1399, color: '#e6a800' },
+        { nombre: 'Maestro Botánico JBP', icono: 'fa-crown', min: 1400, max: Infinity, color: '#8e24aa' }
+    ];
+
+    // ---------- Emblemas seleccionables para el avatar ----------
+    var AVATAR_OPTIONS = [
+        { id: 'fa-tree', label: 'Árbol', type: 'icon' },
+        { id: 'fa-leaf', label: 'Hoja', type: 'icon' },
+        { id: 'fa-seedling', label: 'Brote', type: 'icon' },
+        { id: 'fa-feather-pointed', label: 'Pluma', type: 'icon' },
+        { id: 'fa-compass', label: 'Brújula', type: 'icon' },
+        { id: 'fa-mountain-sun', label: 'Llano', type: 'icon' },
+        { id: 'fa-shield-halved', label: 'Escudo', type: 'icon' },
+        { id: 'initials', label: 'Iniciales', type: 'initials' }
     ];
 
     // ---------- Estado ----------
     var state = {
-        medals: [],        // Árboles escaneados (los que ya tenían medalla)
+        medals: [],        // Árboles escaneados
         lastScan: null,
         scanCount: 0,
         xp: 0,             // Experiencia total
         quizzesPassed: [], // Fichas cuyo quiz fue aprobado (>=70%)
         missions: {},      // id -> true completadas
-        profile: { nombre: '', fechaInicio: null }
+        profile: { nombre: '', fechaInicio: null, avatarIcon: 'fa-tree' }
     };
+
+    // Filtros UI (solo en memoria)
+    var activeTab = 'todo';
+    var misionesFilter = 'todas';
+    var medallasFilter = 'todas';
 
     function loadState() {
         try {
             var saved = localStorage.getItem(STORAGE_KEY);
             if (saved) {
                 var parsed = JSON.parse(saved);
-                // IMPORTANTE: se mutan las propiedades del objeto "state" en lugar de
-                // reemplazarlo, para que gamificacion.js (getState()) comparta SIEMPRE
-                // la misma referencia y la sincronización XP <-> medallas no se pierda.
-                state.medals = parsed.medals || [];
+                // Se mutan las propiedades del objeto "state" para mantener la
+                // misma referencia compartida con gamificacion.js.
+                state.medals = Array.isArray(parsed.medals) ? parsed.medals : [];
                 state.lastScan = parsed.lastScan || null;
                 state.scanCount = typeof parsed.scanCount === 'number' ? parsed.scanCount : state.medals.length;
                 state.xp = typeof parsed.xp === 'number' ? parsed.xp : state.medals.length * XP_SCAN;
-                state.quizzesPassed = parsed.quizzesPassed || [];
-                state.missions = parsed.missions || {};
-                state.profile = parsed.profile || { nombre: '', fechaInicio: null };
+                state.quizzesPassed = Array.isArray(parsed.quizzesPassed) ? parsed.quizzesPassed : [];
+                state.missions = (parsed.missions && typeof parsed.missions === 'object') ? parsed.missions : {};
+                state.profile = (parsed.profile && typeof parsed.profile === 'object') ? parsed.profile : { nombre: '', fechaInicio: null, avatarIcon: 'fa-tree' };
             }
         } catch (e) {
             console.warn('⚠️ perfil: estado ilegible, usando valores por defecto', e);
         }
         if (!state.profile.fechaInicio) {
             state.profile.fechaInicio = new Date().toISOString();
+        }
+        if (!state.profile.avatarIcon) {
+            state.profile.avatarIcon = 'fa-tree';
         }
     }
 
@@ -69,10 +88,9 @@
         getState: function () { return state; },
         save: saveState,
 
-        // Recargar el estado compartido desde localStorage (sincroniza con gamificacion.js)
         reload: function () {
             loadState();
-            MISIONES = null; // reconstruir misiones con los datos frescos
+            MISIONES = null;
             ensureMissionsBuilt();
             return state;
         },
@@ -84,13 +102,12 @@
 
         registerQuizPass: function (arbolId) {
             if (!arbolId) return false;
-            // Sincronizar con lo que esté en localStorage (por si se escaneó en otra pestaña)
             loadState();
-            if (state.quizzesPassed.indexOf(arbolId) !== -1) return false; // ya contado
+            if (state.quizzesPassed.indexOf(arbolId) !== -1) return false;
             state.quizzesPassed.push(arbolId);
             state.xp += XP_QUIZ_PASSED;
             saveState();
-            return true; // primera vez => XP otorgada
+            return true;
         },
 
         getRango: function (xp) {
@@ -148,13 +165,14 @@
         return (id || '').replace(/[-_]/g, ' ');
     }
 
-    // Respaldo si la página no cargó datos_arboles.js
     var NATIVOS_FALLBACK = ['merecure', 'palo-cruz', 'guacimo', 'gualanday', 'saman', 'trompillo',
         'caracaro', 'maiz_tostado', 'guayaba', 'flor-morado', 'mamoncillo', 'guama', 'araguaney'];
-    var DAP_FALLBACK = { 'merecure': 32.54, 'palo-cruz': 28.64, 'guacimo': 22.35, 'gualanday': 41.06, 'saman': 68.91,
+    var DAP_FALLBACK = {
+        'merecure': 32.54, 'palo-cruz': 28.64, 'guacimo': 22.35, 'gualanday': 41.06, 'saman': 68.91,
         'trompillo': 51.24, 'caracaro': 113, 'guayaba': 10.45, 'flor-morado': 33.1, 'mamoncillo': 56.02,
         'limoncillo': 25.28, 'palma_africana': 45.2, 'adelfa amarilla': 21.9, 'oiti': 30.16, 'mango': 116.5,
-        'palma-real': 39.06, 'palma-de-coco': 23.73, 'almendro': 24.19, 'pomarrosa': 28.78, 'guama': 26.55, 'araguaney': 33.34 };
+        'palma-real': 39.06, 'palma-de-coco': 23.73, 'almendro': 24.19, 'pomarrosa': 28.78, 'guama': 26.55, 'araguaney': 33.34
+    };
 
     // ---------- Eco-Misiones ----------
     var TOTAL_TREES = 28;
@@ -169,6 +187,7 @@
 
         var ids = (typeof ARBOLES_INVENTARIO !== 'undefined') ? ARBOLES_INVENTARIO : Object.keys(getDB() || {});
         TOTAL_TREES = ids.length || 28;
+        TOTAL_QUIZZES = TOTAL_TREES;
 
         ids.forEach(function (id) {
             if (esNativo(id)) nativosIds.push(id);
@@ -186,52 +205,52 @@
         MISIONES = [
             {
                 id: 'mision_biotrupo',
-                icono: '📏',
+                icono: 'fa-ruler-vertical',
                 titulo: 'Misión Biometría',
                 desc: 'Encuentra y escanea un árbol con DAP mayor a 30 cm. Pista: busca troncos gruesos junto a las zonas de descanso.',
                 xp: 150,
                 progreso: function () { return Math.min(numScanned(grandesIds), 1); },
                 meta: 1,
-                detalle: function () { return numScanned(grandesIds) + ' de 1 árbol grande (' + grandesIds.length + ' candidatos con DAP > 30 cm)'; },
+                detalle: function () { return numScanned(grandesIds) + ' de 1 árbol grande (' + grandesIds.length + ' con DAP > 30 cm)'; },
                 cumplida: function () { return numScanned(grandesIds) >= 1; }
             },
             {
                 id: 'mision_llanera',
-                icono: '🌿',
+                icono: 'fa-leaf',
                 titulo: 'Misión Llanera',
                 desc: 'Escanea TODAS las especies nativas de la Orinoquía registradas en el inventario del colegio.',
                 xp: 200,
                 progreso: function () { return numScanned(nativosIds); },
-                meta: nativosIds.length,
+                meta: nativosIds.length || 1,
                 detalle: function () { return numScanned(nativosIds) + ' de ' + nativosIds.length + ' especies nativas'; },
                 cumplida: function () { return allScanned(nativosIds); }
             },
             {
                 id: 'mision_carbono',
-                icono: '⚡',
-                titulo: 'Misión Campeón de Carbono',
-                desc: 'El árbol que más CO₂ captura en el colegio es el de mayor DAP: el Caracaro (113 cm). Encuéntralo, escanea su QR y léelo completo.',
+                icono: 'fa-bolt',
+                titulo: 'Campeón de Carbono',
+                desc: 'El árbol que más CO₂ captura en el colegio es el de mayor DAP: ' + nombreDe(carbonero.id || 'caracaro') + ' (' + (carbonero.dap || 113) + ' cm). Encuéntralo y escanea su QR.',
                 xp: 150,
                 progreso: function () { return state.medals.indexOf(carbonero.id) !== -1 ? 1 : 0; },
                 meta: 1,
                 detalle: function () { return state.medals.indexOf(carbonero.id) !== -1 ? '¡Campeón encontrado!' : '0 de 1 (' + nombreDe(carbonero.id) + ', DAP ' + carbonero.dap + ' cm)'; },
-                cumplida: function () { return carbonero.id && state.medals.indexOf(carbonero.id) !== -1; }
+                cumplida: function () { return !!(carbonero.id && state.medals.indexOf(carbonero.id) !== -1); }
             },
             {
                 id: 'mision_frutales',
-                icono: '🍎',
-                titulo: 'Misión Frutales del Patio',
+                icono: 'fa-apple-whole',
+                titulo: 'Frutales del Patio',
                 desc: 'Escanea los árboles frutales del inventario: Mango, Guayaba, Mamoncillo, Jambolán, Pomarrosa, Noni, Guamo y Limoncillo.',
                 xp: 180,
                 progreso: function () { return numScanned(frutalesIds); },
-                meta: frutalesIds.length,
+                meta: frutalesIds.length || 1,
                 detalle: function () { return numScanned(frutalesIds) + ' de ' + frutalesIds.length + ' frutales'; },
                 cumplida: function () { return allScanned(frutalesIds); }
             },
             {
                 id: 'mision_quizes',
-                icono: '🧠',
-                titulo: 'Misión Sabio de las Fichas',
+                icono: 'fa-brain',
+                titulo: 'Sabio de las Fichas',
                 desc: 'Aprueba (70% o más) los quizzes de todas las fichas de árbol disponibles.',
                 xp: 250,
                 progreso: function () { return state.quizzesPassed.length; },
@@ -241,7 +260,7 @@
             },
             {
                 id: 'mision_ruta_completa',
-                icono: '🗺️',
+                icono: 'fa-map-location-dot',
                 titulo: 'Ruta Completa',
                 desc: 'Completa el 100% de la ruta: escanea los ' + TOTAL_TREES + ' árboles del inventario forestal.',
                 xp: 300,
@@ -290,7 +309,6 @@
         }, ms || 4200);
     }
 
-    // Expuestas para integración con gamificacion.js
     window.__silvainPerfilToast = toast;
     window.__silvainCheckMissions = checkMissions;
 
@@ -299,19 +317,23 @@
             m.titulo + ' <span class="perfil-xp-chip">+' + m.xp + ' XP</span>');
     }
 
-    // ---------- Comprobar subida de rango ----------
     function checkRankUp(rangoPrevio) {
         var nuevo = window.SILVAIN_PERFIL.getRango();
         if (rangoPrevio && nuevo.nombre !== rangoPrevio.nombre) {
             toast('<i class="fas ' + nuevo.icono + '"></i> <strong>¡Ascenso de rango!</strong> Ahora eres: ' +
-                nuevo.nombre + ' 🎖️', 6000);
+                nuevo.nombre, 6000);
         }
         return nuevo;
     }
 
+    function getInitials(nombre) {
+        var parts = String(nombre || '').trim().split(/\s+/).filter(Boolean);
+        if (!parts.length) return 'GB';
+        if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+        return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+    }
+
     // ---------- Sincronización con gamificacion.js ----------
-    // Al guardar medallas, gamificacion.js dispara este evento para que el
-    // perfil recargue el estado compartido (medallas/XP) desde localStorage.
     window.addEventListener('silvain:progress-changed', function () {
         loadState();
         MISIONES = null;
@@ -321,7 +343,6 @@
         }
     });
 
-    // Guardar al cerrar la pestaña para no perder XP/misiones pendientes
     window.addEventListener('beforeunload', function () {
         try { saveState(); } catch (e) { /* noop */ }
     });
@@ -335,19 +356,186 @@
         loadState();
         ensureMissionsBuilt();
 
-        // ---- Identidad / nombre de usuario (localStorage) ----
+        // ---- Edición inline del nombre ----
+        var formNombre = document.getElementById('perfilNombreForm');
         var inputNombre = document.getElementById('perfilNombreInput');
-        var btnGuardarNombre = document.getElementById('btnGuardarNombre');
-        if (inputNombre) inputNombre.value = state.profile.nombre || '';
+        var btnToggleEditar = document.getElementById('btnToggleEditarNombre');
+        var btnCancelarNombre = document.getElementById('btnCancelarNombre');
 
-        if (btnGuardarNombre) {
-            btnGuardarNombre.addEventListener('click', function () {
+        function toggleNameEditor(open) {
+            if (!formNombre || !btnToggleEditar) return;
+            formNombre.hidden = !open;
+            btnToggleEditar.setAttribute('aria-expanded', String(open));
+            if (open && inputNombre) {
+                inputNombre.value = state.profile.nombre || '';
+                inputNombre.focus();
+            }
+        }
+
+        if (btnToggleEditar) {
+            btnToggleEditar.addEventListener('click', function () {
+                toggleNameEditor(formNombre.hidden);
+            });
+        }
+        if (btnCancelarNombre) {
+            btnCancelarNombre.addEventListener('click', function () {
+                toggleNameEditor(false);
+            });
+        }
+        if (formNombre) {
+            formNombre.addEventListener('submit', function (e) {
+                e.preventDefault();
                 var v = (inputNombre.value || '').trim();
-                if (!v) { toast('✏️ Escribe tu nombre para personalizar el perfil y el certificado.'); return; }
+                if (!v) {
+                    toast('<i class="fas fa-pen"></i> Escribe tu nombre para personalizar tu perfil y certificado.');
+                    return;
+                }
                 state.profile.nombre = v;
                 saveState();
+                toggleNameEditor(false);
                 renderTodo();
-                toast('<i class="fas fa-user-check"></i> ¡Listo, <strong>' + escapeHtml(v) + '</strong>! Tu perfil está personalizado.');
+                toast('<i class="fas fa-user-check"></i> ¡Listo, <strong>' + escapeHtml(v) + '</strong>! Tu perfil quedó actualizado.');
+            });
+        }
+
+        // ---- Selector de emblema / avatar ----
+        var btnAvatar = document.getElementById('btnAbrirAvatarPicker');
+        var popoverAvatar = document.getElementById('avatarPickerPopover');
+        var avatarOptsWrap = document.getElementById('avatarOptions');
+
+        function renderAvatarOptions() {
+            if (!avatarOptsWrap) return;
+            var current = state.profile.avatarIcon || 'fa-tree';
+            avatarOptsWrap.innerHTML = AVATAR_OPTIONS.map(function (opt) {
+                var active = opt.id === current ? ' active' : '';
+                var inner = opt.type === 'initials'
+                    ? '<span>' + escapeHtml(getInitials(state.profile.nombre)) + '</span>'
+                    : '<i class="fas ' + opt.id + '"></i>';
+                return '<button type="button" class="avatar-opt-btn' + active + '" data-avatar="' + opt.id + '" title="' + opt.label + '">' + inner + '</button>';
+            }).join('');
+            Array.from(avatarOptsWrap.querySelectorAll('.avatar-opt-btn')).forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    state.profile.avatarIcon = btn.getAttribute('data-avatar');
+                    saveState();
+                    renderIdentidad();
+                    renderAvatarOptions();
+                    if (popoverAvatar) popoverAvatar.hidden = true;
+                });
+            });
+        }
+
+        if (btnAvatar && popoverAvatar) {
+            btnAvatar.addEventListener('click', function (e) {
+                e.stopPropagation();
+                renderAvatarOptions();
+                popoverAvatar.hidden = !popoverAvatar.hidden;
+            });
+            document.addEventListener('click', function (e) {
+                if (!popoverAvatar.hidden && !popoverAvatar.contains(e.target) && !btnAvatar.contains(e.target)) {
+                    popoverAvatar.hidden = true;
+                }
+            });
+        }
+
+        // ---- Pestañas de sección ----
+        var tabBtns = Array.from(document.querySelectorAll('.perfil-tab'));
+        var sectionCards = Array.from(document.querySelectorAll('[data-section]'));
+
+        function applyTab(tab) {
+            activeTab = tab;
+            tabBtns.forEach(function (btn) {
+                var isActive = btn.getAttribute('data-tab') === tab;
+                btn.classList.toggle('active', isActive);
+                btn.setAttribute('aria-selected', String(isActive));
+            });
+            sectionCards.forEach(function (card) {
+                var name = card.getAttribute('data-section');
+                card.hidden = (tab !== 'todo' && tab !== name);
+            });
+        }
+
+        tabBtns.forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                applyTab(btn.getAttribute('data-tab'));
+            });
+        });
+
+        // ---- Filtros de Misiones y Medallas ----
+        function bindFilters(wrapId, onPick) {
+            var wrap = document.getElementById(wrapId);
+            if (!wrap) return;
+            var pills = Array.from(wrap.querySelectorAll('.filter-pill'));
+            pills.forEach(function (pill) {
+                pill.addEventListener('click', function () {
+                    pills.forEach(function (p) { p.classList.remove('active'); });
+                    pill.classList.add('active');
+                    onPick(pill.getAttribute('data-filter'));
+                });
+            });
+        }
+
+        bindFilters('misionesFilters', function (val) {
+            misionesFilter = val;
+            renderMisiones();
+        });
+        bindFilters('medallasFilters', function (val) {
+            medallasFilter = val;
+            renderMedallas();
+        });
+
+        // ---- Exportar / Importar respaldo JSON ----
+        var btnExportar = document.getElementById('btnExportarProgreso');
+        var inputImportar = document.getElementById('inputImportarProgreso');
+
+        if (btnExportar) {
+            btnExportar.addEventListener('click', function () {
+                try {
+                    var payload = JSON.stringify(state, null, 2);
+                    var blob = new Blob([payload], { type: 'application/json' });
+                    var url = URL.createObjectURL(blob);
+                    var a = document.createElement('a');
+                    var safeName = (state.profile.nombre || 'guardian').replace(/\s+/g, '_').toLowerCase();
+                    a.href = url;
+                    a.download = 'silvain_progreso_' + safeName + '.json';
+                    a.click();
+                    URL.revokeObjectURL(url);
+                    toast('<i class="fas fa-file-export"></i> Copia de respaldo descargada correctamente.');
+                } catch (e) {
+                    toast('<i class="fas fa-triangle-exclamation"></i> No se pudo exportar el respaldo.');
+                }
+            });
+        }
+
+        if (inputImportar) {
+            inputImportar.addEventListener('change', function () {
+                var file = inputImportar.files && inputImportar.files[0];
+                if (!file) return;
+                var reader = new FileReader();
+                reader.onload = function () {
+                    try {
+                        var parsed = JSON.parse(String(reader.result || ''));
+                        if (!parsed || !Array.isArray(parsed.medals)) {
+                            throw new Error('Formato inválido');
+                        }
+                        state.medals = parsed.medals;
+                        state.lastScan = parsed.lastScan || null;
+                        state.scanCount = typeof parsed.scanCount === 'number' ? parsed.scanCount : parsed.medals.length;
+                        state.xp = typeof parsed.xp === 'number' ? parsed.xp : parsed.medals.length * XP_SCAN;
+                        state.quizzesPassed = Array.isArray(parsed.quizzesPassed) ? parsed.quizzesPassed : [];
+                        state.missions = (parsed.missions && typeof parsed.missions === 'object') ? parsed.missions : {};
+                        state.profile = (parsed.profile && typeof parsed.profile === 'object') ? parsed.profile : state.profile;
+                        saveState();
+                        MISIONES = null;
+                        ensureMissionsBuilt();
+                        renderTodo();
+                        toast('<i class="fas fa-circle-check"></i> Progreso restaurado correctamente.');
+                    } catch (e) {
+                        toast('<i class="fas fa-triangle-exclamation"></i> El archivo no es un respaldo válido de SILVAIN.');
+                    } finally {
+                        inputImportar.value = '';
+                    }
+                };
+                reader.readAsText(file);
             });
         }
 
@@ -364,7 +552,11 @@
             var rango = window.SILVAIN_PERFIL.getRango();
             var elNombre = document.getElementById('perfilDisplayName');
             var elRango = document.getElementById('perfilRangoActual');
+            var elFecha = document.getElementById('perfilFechaInicio');
+            var elAvatar = document.getElementById('btnAbrirAvatarPicker');
             var elXP = document.getElementById('perfilXPValor');
+            var elXPPct = document.getElementById('perfilXPPct');
+            var elXPProg = document.getElementById('perfilXPProgress');
             var fill = document.getElementById('perfilXPBarFill');
             var lblProgreso = document.getElementById('perfilXPLabel');
             var stats = document.getElementById('perfilStatsGrid');
@@ -373,52 +565,88 @@
             if (elRango) {
                 elRango.innerHTML = '<i class="fas ' + rango.icono + '"></i> ' + rango.nombre;
                 elRango.style.color = rango.color;
+                elRango.style.borderColor = rango.color;
             }
-            if (elXP) elXP.textContent = state.xp + ' XP';
+            if (elFecha && state.profile.fechaInicio) {
+                try {
+                    var dt = new Date(state.profile.fechaInicio);
+                    var labelFecha = dt.toLocaleDateString('es-CO', { month: 'short', year: 'numeric' });
+                    elFecha.innerHTML = '<i class="far fa-calendar-check"></i> Desde ' + labelFecha;
+                } catch (e) { /* noop */ }
+            }
+            if (elAvatar) {
+                var editBadge = '<span class="perfil-avatar-edit"><i class="fas fa-camera"></i></span>';
+                if (state.profile.avatarIcon === 'initials') {
+                    elAvatar.innerHTML = '<span class="avatar-initials">' + escapeHtml(getInitials(state.profile.nombre)) + '</span>' + editBadge;
+                } else {
+                    elAvatar.innerHTML = '<i class="fas ' + escapeHtml(state.profile.avatarIcon || 'fa-tree') + '"></i>' + editBadge;
+                }
+                elAvatar.style.borderColor = 'var(--perfil-fondo-card)';
+                elAvatar.style.boxShadow = '0 0 0 3px ' + rango.color + ', 0 12px 28px rgba(20, 41, 15, 0.25)';
+            }
+            if (elXP) elXP.textContent = state.xp.toLocaleString('es-CO') + ' XP';
 
             if (fill && lblProgreso) {
                 var pct, texto;
                 if (rango.max === Infinity) {
                     pct = 100;
-                    texto = 'Rango máximo alcanzado 👑';
+                    texto = 'Rango máximo alcanzado · ¡Felicidades!';
                 } else {
                     pct = Math.min(100, Math.round(((state.xp - rango.min) / (rango.max - rango.min + 1)) * 100));
-                    texto = rango.nombre + ' → siguiente rango en ' + Math.max(0, rango.max + 1 - state.xp) + ' XP';
+                    texto = 'Faltan ' + Math.max(0, rango.max + 1 - state.xp) + ' XP para el siguiente rango';
                 }
                 fill.style.width = pct + '%';
-                fill.style.background = 'linear-gradient(90deg,' + rango.color + ',#ffd700)';
+                fill.style.background = 'linear-gradient(90deg,' + rango.color + ',#e6b800)';
+                if (elXPPct) elXPPct.textContent = pct + '%';
+                if (elXPProg) elXPProg.setAttribute('aria-valuenow', String(pct));
                 lblProgreso.textContent = texto;
             }
 
             if (stats) {
-                var misionesHechas = Object.keys(state.missions).length;
+                var misionesHechas = Object.keys(state.missions).filter(function (k) { return state.missions[k]; }).length;
                 var totalMisiones = MISIONES.length;
                 stats.innerHTML =
-                    statCard('fa-tree', state.medals.length + '/' + TOTAL_TREES, 'Árboles escaneados') +
-                    statCard('fa-star', state.quizzesPassed.length + '/' + TOTAL_QUIZZES, 'Quizzes aprobados') +
-                    statCard('fa-bullseye', misionesHechas + '/' + totalMisiones, 'Eco-Misiones') +
-                    statCard('fa-medal', state.medals.length, 'Medallas de colección');
+                    statCard('fa-tree', state.medals.length, TOTAL_TREES, 'Árboles escaneados') +
+                    statCard('fa-star', state.quizzesPassed.length, TOTAL_QUIZZES, 'Quizzes aprobados') +
+                    statCard('fa-bullseye', misionesHechas, totalMisiones, 'Eco-Misiones') +
+                    statCard('fa-medal', state.medals.length, TOTAL_TREES, 'Medallas obtenidas');
             }
         }
 
-        function statCard(icono, valor, etiqueta) {
-            return '<div class="perfil-stat-card"><i class="fas ' + icono + '"></i>' +
-                '<div class="perfil-stat-valor">' + valor + '</div>' +
-                '<div class="perfil-stat-label">' + etiqueta + '</div></div>';
+        function statCard(icono, valor, total, etiqueta) {
+            var pct = total > 0 ? Math.min(100, Math.round((valor / total) * 100)) : 0;
+            return '<div class="perfil-stat-card">' +
+                '<div class="perfil-stat-top">' +
+                '<span class="perfil-stat-icon"><i class="fas ' + icono + '"></i></span>' +
+                '<span class="perfil-stat-pct">' + pct + '%</span>' +
+                '</div>' +
+                '<div class="perfil-stat-valor">' + valor + ' <small>/ ' + total + '</small></div>' +
+                '<div class="perfil-stat-label">' + etiqueta + '</div>' +
+                '<div class="perfil-stat-bar"><span style="width:' + pct + '%"></span></div>' +
+                '</div>';
         }
 
         function renderRangos() {
             var cont = document.getElementById('perfilRangosLista');
+            var counter = document.getElementById('perfilRangosCounter');
             if (!cont) return;
             var rangoActual = window.SILVAIN_PERFIL.getRango();
-            cont.innerHTML = RANGOS.map(function (r) {
+            var idxActual = RANGOS.indexOf(rangoActual);
+            if (counter) counter.textContent = 'Nivel ' + (idxActual + 1) + ' de ' + RANGOS.length;
+
+            cont.innerHTML = RANGOS.map(function (r, idx) {
                 var actual = r.nombre === rangoActual.nombre;
                 var bloqueado = state.xp < r.min;
-                return '<div class="perfil-rango-item ' + (actual ? 'activo' : '') + (bloqueado ? ' bloqueado' : '') + '" style="--rango-color:' + r.color + '">' +
+                var completado = !actual && !bloqueado;
+                var estadoClase = actual ? 'activo' : (bloqueado ? 'bloqueado' : 'completado');
+                var badge = actual ? 'Actual' : (bloqueado ? '<i class="fas fa-lock"></i> Nivel ' + (idx + 1) : '<i class="fas fa-check"></i> Logrado');
+                return '<div class="perfil-rango-item ' + estadoClase + '" style="--rango-color:' + r.color + '">' +
+                    '<div class="perfil-rango-top">' +
                     '<div class="perfil-rango-icon"><i class="fas ' + r.icono + '"></i></div>' +
+                    '<span class="perfil-rango-badge">' + badge + '</span>' +
+                    '</div>' +
                     '<div class="perfil-rango-info"><strong>' + r.nombre + '</strong>' +
                     '<span>' + (r.max === Infinity ? r.min + '+ XP' : r.min + ' – ' + r.max + ' XP') + '</span></div>' +
-                    '<div class="perfil-rango-badge">' + (actual ? 'Actual' : (bloqueado ? '<i class="fas fa-lock"></i>' : '<i class="fas fa-check"></i>')) + '</div>' +
                     '</div>';
             }).join('');
         }
@@ -426,34 +654,76 @@
         function renderMisiones() {
             var cont = document.getElementById('perfilMisionesLista');
             if (!cont) return;
-            cont.innerHTML = MISIONES.map(function (m) {
+            var filtradas = MISIONES.filter(function (m) {
+                var hecha = !!state.missions[m.id];
+                if (misionesFilter === 'completadas') return hecha;
+                if (misionesFilter === 'pendientes') return !hecha;
+                return true;
+            });
+
+            if (!filtradas.length) {
+                cont.innerHTML = '<div class="perfil-empty-state"><i class="fas fa-seedling"></i>No hay misiones en esta categoría todavía.</div>';
+                return;
+            }
+
+            cont.innerHTML = filtradas.map(function (m) {
                 var hecha = !!state.missions[m.id];
                 var prog = m.progreso();
                 var pct = Math.min(100, Math.round((prog / m.meta) * 100));
                 return '<div class="perfil-mision ' + (hecha ? 'completada' : '') + '">' +
                     '<div class="perfil-mision-header">' +
-                    '<span class="perfil-mision-icono">' + m.icono + '</span>' +
+                    '<span class="perfil-mision-icono"><i class="fas ' + m.icono + '"></i></span>' +
                     '<div><strong>' + m.titulo + '</strong><p>' + m.desc + '</p></div>' +
                     '<span class="perfil-xp-chip">+' + m.xp + ' XP</span>' +
                     '</div>' +
                     '<div class="perfil-mision-bar"><div style="width:' + pct + '%"></div></div>' +
                     '<div class="perfil-mision-footer"><span>' + m.detalle() + '</span>' +
-                    (hecha ? '<span class="perfil-mision-ok"><i class="fas fa-circle-check"></i> Completada</span>' : '') +
+                    (hecha ? '<span class="perfil-mision-ok"><i class="fas fa-circle-check"></i> Completada</span>' : '<span>' + pct + '%</span>') +
                     '</div></div>';
             }).join('');
         }
 
         function renderMedallas() {
             var cont = document.getElementById('perfilMedallasGrid');
+            var counter = document.getElementById('perfilMedallasCounter');
             if (!cont) return;
             var ids = (typeof ARBOLES_INVENTARIO !== 'undefined') ?
                 ARBOLES_INVENTARIO : Object.keys(getDB() || {});
-            cont.innerHTML = ids.map(function (id) {
+            var unlockedCount = ids.filter(function (id) { return state.medals.indexOf(id) !== -1; }).length;
+            if (counter) counter.textContent = unlockedCount + ' / ' + ids.length;
+
+            var filtradas = ids.filter(function (id) {
                 var ok = state.medals.indexOf(id) !== -1;
-                return '<div class="perfil-medalla ' + (ok ? 'unlocked' : 'locked') + '" title="' + nombreDe(id) + '">' +
-                    '<i class="fas ' + (ok ? 'fa-tree' : 'fa-lock') + '"></i>' +
-                    '<span>' + escapeHtml(nombreDe(id)) + '</span></div>';
+                if (medallasFilter === 'unlocked') return ok;
+                if (medallasFilter === 'locked') return !ok;
+                return true;
+            });
+
+            if (!filtradas.length) {
+                cont.innerHTML = '<div class="perfil-empty-state"><i class="fas fa-medal"></i>Aún no tienes medallas en este filtro. ¡Escanea un árbol para desbloquear la primera!</div>';
+                return;
+            }
+
+            cont.innerHTML = filtradas.map(function (id) {
+                var ok = state.medals.indexOf(id) !== -1;
+                var label = escapeHtml(nombreDe(id));
+                return '<button type="button" class="perfil-medalla ' + (ok ? 'unlocked' : 'locked') + '" data-arbol-id="' + escapeHtml(id) + '" title="' + label + '">' +
+                    '<div class="perfil-medalla-icon"><i class="fas ' + (ok ? 'fa-tree' : 'fa-lock') + '"></i></div>' +
+                    '<span>' + label + '</span></button>';
             }).join('');
+
+            Array.from(cont.querySelectorAll('.perfil-medalla')).forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    var id = btn.getAttribute('data-arbol-id');
+                    var ok = state.medals.indexOf(id) !== -1;
+                    var tipo = esNativo(id) ? 'Especie nativa' : 'Especie introducida';
+                    var dap = dapDe(id);
+                    var extra = dap ? ' · DAP prom. ' + dap + ' cm' : '';
+                    toast('<i class="fas ' + (ok ? 'fa-award' : 'fa-lock') + '"></i> <strong>' +
+                        escapeHtml(nombreDe(id)) + '</strong> (' + tipo + extra + ') — ' +
+                        (ok ? 'Medalla obtenida.' : 'Escanea su código QR en el colegio para desbloquearla.'), 4500);
+                });
+            });
         }
 
         // ---- Certificado ----
@@ -466,31 +736,39 @@
             if (!zona) return;
             var btn = document.getElementById('btnVerCertificado');
             var ok = cumpleRequisitos();
-            var sinNombre = !state.profile.nombre;
+            var tieneNombre = !!(state.profile.nombre && state.profile.nombre.trim());
+            var faltanArboles = Math.max(0, TOTAL_TREES - state.medals.length);
+            var faltanQuizzes = Math.max(0, TOTAL_QUIZZES - state.quizzesPassed.length);
+
+            var checklist = '<div class="cert-checklist">' +
+                '<span class="cert-check-pill ' + (faltanArboles === 0 ? 'ok' : '') + '"><i class="fas ' + (faltanArboles === 0 ? 'fa-check' : 'fa-tree') + '"></i> Árboles: ' + state.medals.length + '/' + TOTAL_TREES + '</span>' +
+                '<span class="cert-check-pill ' + (faltanQuizzes === 0 ? 'ok' : '') + '"><i class="fas ' + (faltanQuizzes === 0 ? 'fa-check' : 'fa-brain') + '"></i> Quizzes: ' + state.quizzesPassed.length + '/' + TOTAL_QUIZZES + '</span>' +
+                '<span class="cert-check-pill ' + (tieneNombre ? 'ok' : '') + '"><i class="fas ' + (tieneNombre ? 'fa-check' : 'fa-user') + '"></i> Nombre: ' + (tieneNombre ? 'Listo' : 'Pendiente') + '</span>' +
+                '</div>';
 
             if (ok) {
-                zona.innerHTML = '<div class="cert-ready"><i class="fas fa-scroll"></i>' +
+                zona.innerHTML = '<div class="cert-ready">' +
+                    '<span class="cert-icon-box"><i class="fas fa-award"></i></span>' +
                     '<div><strong>¡Felicidades! Cumpliste la ruta completa del bosque.</strong>' +
-                    '<p>Tu Certificado Digital de Guardián del Bosque está listo para ser descargado.</p></div></div>';
+                    '<p>Tu Certificado Digital de Guardián del Bosque está listo para descargar o imprimir en PDF.</p>' +
+                    checklist + '</div></div>';
                 if (btn) {
                     btn.disabled = false;
                     btn.onclick = function () {
-                        if (!state.profile.nombre) {
-                            toast('✏️ Primero guarda tu nombre arriba para imprimirlo en el certificado.');
-                            inputNombre.focus();
+                        if (!tieneNombre) {
+                            toast('<i class="fas fa-pen"></i> Primero guarda tu nombre arriba para imprimirlo en el certificado.');
+                            toggleNameEditor(true);
                             return;
                         }
                         abrirCertificado();
                     };
                 }
             } else {
-                var faltanArboles = Math.max(0, TOTAL_TREES - state.medals.length);
-                var faltanQuizzes = Math.max(0, TOTAL_QUIZZES - state.quizzesPassed.length);
-                zona.innerHTML = '<div class="cert-locked"><i class="fas fa-lock"></i>' +
+                zona.innerHTML = '<div class="cert-locked">' +
+                    '<span class="cert-icon-box"><i class="fas fa-lock"></i></span>' +
                     '<div><strong>Certificado bloqueado</strong>' +
-                    '<p>Para obtener el diploma necesitas completar la ruta del 100%: te faltan <b>' +
-                    faltanArboles + '</b> árbol(es) por escanear y <b>' + faltanQuizzes +
-                    '</b> quiz(s) por aprobar (70%+).</p></div></div>';
+                    '<p>Te faltan <b>' + faltanArboles + '</b> árbol(es) por escanear y <b>' + faltanQuizzes + '</b> quiz(s) por aprobar (70%+) para desbloquear tu diploma oficial.</p>' +
+                    checklist + '</div></div>';
                 if (btn) { btn.disabled = true; btn.onclick = null; }
             }
         }
@@ -500,20 +778,17 @@
             var ctx = canvas.getContext('2d');
             var W = canvas.width, H = canvas.height;
 
-            // Fondo
             var grad = ctx.createLinearGradient(0, 0, W, H);
             grad.addColorStop(0, '#f6fbf2');
             grad.addColorStop(1, '#e4f2dc');
             ctx.fillStyle = grad;
             ctx.fillRect(0, 0, W, H);
 
-            // Marco doble
             ctx.strokeStyle = '#2e5d1e'; ctx.lineWidth = 10;
             ctx.strokeRect(40, 40, W - 80, H - 80);
             ctx.strokeStyle = '#c9a227'; ctx.lineWidth = 3;
             ctx.strokeRect(62, 62, W - 124, H - 124);
 
-            // Hojas decorativas en esquinas
             ctx.font = '44px serif';
             ctx.fillText('🌿', 80, 130); ctx.fillText('🌿', W - 130, 130);
             ctx.fillText('🍃', 80, H - 85); ctx.fillText('🍃', W - 130, H - 85);
@@ -521,7 +796,6 @@
             var cx = W / 2;
             ctx.textAlign = 'center';
 
-            // Logos (colegio + proyecto) — se dibujan si cargan, si no continúa
             function drawCircleLogo(img, x, y, r, label) {
                 ctx.save();
                 ctx.beginPath();
@@ -544,7 +818,6 @@
             var logoProyecto = document.getElementById('imgLogoProyectoCert');
 
             function finishDraw() {
-                // Títulos
                 ctx.fillStyle = '#2e5d1e';
                 ctx.font = 'bold 40px Georgia';
                 ctx.fillText('I.E. JESÚS BERNAL PINZÓN', cx, 210);
@@ -559,7 +832,6 @@
                 ctx.fillStyle = '#4a6b3a';
                 ctx.fillText('«Guardián del Bosque» — Proyecto SILVAIN', cx, 395);
 
-                // Nombre del guardián
                 ctx.font = '24px Georgia';
                 ctx.fillStyle = '#5b7a4d';
                 ctx.fillText('Se otorga el presente reconocimiento a:', cx, 470);
@@ -567,12 +839,10 @@
                 ctx.fillStyle = '#24500f';
                 var nombre = state.profile.nombre || 'Guardián Anónimo';
                 ctx.fillText(nombre, cx, 550);
-                // Línea bajo el nombre
                 ctx.strokeStyle = '#c9a227'; ctx.lineWidth = 2;
                 ctx.beginPath();
                 ctx.moveTo(cx - 420, 570); ctx.lineTo(cx + 420, 570); ctx.stroke();
 
-                // Cuerpo
                 ctx.font = '24px Georgia';
                 ctx.fillStyle = '#33472a';
                 var lineas = [
@@ -583,7 +853,6 @@
                 ];
                 lineas.forEach(function (l, i) { ctx.fillText(l, cx, 630 + i * 36); });
 
-                // Rango y estadísticas
                 var rango = window.SILVAIN_PERFIL.getRango();
                 ctx.font = 'bold 30px Georgia';
                 ctx.fillStyle = rango.color;
@@ -592,7 +861,6 @@
                 ctx.fillStyle = '#4a6b3a';
                 ctx.fillText(state.xp + ' XP acumulados · ' + Object.keys(state.missions).length + ' Eco-Misiones completadas', cx, 848);
 
-                // Sello dorado
                 ctx.save();
                 ctx.translate(W - 210, H - 230);
                 ctx.rotate(-0.2);
@@ -611,7 +879,6 @@
                 ctx.fillText('CERTIFICADO', 0, 60);
                 ctx.restore();
 
-                // Firma y fecha
                 ctx.textAlign = 'left';
                 ctx.strokeStyle = '#33472a'; ctx.lineWidth = 2;
                 ctx.beginPath();
@@ -631,7 +898,6 @@
                 if (logoProyecto && logoProyecto.complete && logoProyecto.naturalWidth) drawCircleLogo(logoProyecto, W - 210, 150, 62, 'SILVAIN');
             }
 
-            // Esperar logos (con timeout de seguridad)
             var pendientes = 0, hecho = false;
             function maybeFinish() {
                 if (hecho) return;
@@ -666,6 +932,11 @@
             var btnImprimir = document.getElementById('btnImprimirCertificado');
             var btnCerrar = document.getElementById('cerrarCertificadoModal');
 
+            function closeModal() {
+                modal.classList.remove('visible');
+                setTimeout(function () { modal.style.display = 'none'; }, 300);
+            }
+
             if (btnDescargar) {
                 btnDescargar.onclick = function () {
                     try {
@@ -691,16 +962,13 @@
                     win.document.close();
                 };
             }
-            if (btnCerrar) {
-                btnCerrar.onclick = function () {
-                    modal.classList.remove('visible');
-                    setTimeout(function () { modal.style.display = 'none'; }, 300);
-                };
-            }
+            if (btnCerrar) btnCerrar.onclick = closeModal;
+            modal.onclick = function (e) {
+                if (e.target === modal) closeModal();
+            };
         }
 
         renderTodo();
-        // Exponer para re-render cuando cambie el progreso (evento de gamificacion.js)
         window.__perfilRenderTodo = renderTodo;
     }
 
@@ -715,12 +983,11 @@
     // =====================================================
     function initFichaHooks() {
         var quizCont = document.querySelector('.quiz-premium-container');
-        if (!quizCont) return; // no estamos en una ficha de árbol
+        if (!quizCont) return;
 
         loadState();
         var rango = window.SILVAIN_PERFIL.getRango();
 
-        // Banner discreto bajo el título del quiz
         var titleEl = quizCont.querySelector('.quiz-title-pro');
         if (titleEl && !document.getElementById('perfilQuizBanner')) {
             var banner = document.createElement('div');
@@ -733,7 +1000,6 @@
             titleEl.insertAdjacentElement('afterend', banner);
         }
 
-        // Observar el banner de resultado del quiz (creado por ficha-interactiva.js)
         var observer = new MutationObserver(function (mutations) {
             mutations.forEach(function (mu) {
                 mu.addedNodes.forEach(function (node) {

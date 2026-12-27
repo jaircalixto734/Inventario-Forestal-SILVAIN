@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -747,14 +746,22 @@
         if (e.key === 'ArrowLeft') { goTo(index - 1); }
     });
 
-    /* --- Deslizar con el dedo (móvil) --- */
+    /* --- Deslizar con el dedo (móvil, sin chocar con el scroll vertical) --- */
     let touchX = null;
-    carousel.addEventListener('touchstart', (e) => { touchX = e.touches[0].clientX; }, { passive: true });
+    let touchY = null;
+    carousel.addEventListener('touchstart', (e) => {
+        touchX = e.touches[0].clientX;
+        touchY = e.touches[0].clientY;
+    }, { passive: true });
     carousel.addEventListener('touchend', (e) => {
-        if (touchX === null) return;
+        if (touchX === null || touchY === null) return;
         const dx = e.changedTouches[0].clientX - touchX;
-        if (Math.abs(dx) > 50) goTo(dx < 0 ? index + 1 : index - 1);
+        const dy = e.changedTouches[0].clientY - touchY;
+        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+            goTo(dx < 0 ? index + 1 : index - 1);
+        }
         touchX = null;
+        touchY = null;
     }, { passive: true });
 
     /* --- Inicio --- */

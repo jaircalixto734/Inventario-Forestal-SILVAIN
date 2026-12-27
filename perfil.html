@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- ===== PWA: App instalable y modo sin conexión (SILVAIN Offline) ===== -->
     <link rel="manifest" href="./manifest.json">
     <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
@@ -56,69 +57,176 @@
 <main class="perfil-page" id="perfilRoot">
     <div class="perfil-container">
 
-        <h2 class="perfil-hero-title"><i class="fas fa-user-shield"></i>Mi Perfil · Guardián del Bosque</h2>
-        <p class="perfil-subtitle">Evolución del Guardián: escanea árboles, aprueba quizzes, cumple Eco-Misiones y gana tu certificado.</p>
+        <!-- ===== CABECERA + IDENTIDAD ===== -->
+        <section class="perfil-hero-card">
+            <div class="perfil-cover" aria-hidden="true">
+                <div class="perfil-cover-glow"></div>
+                <div class="perfil-cover-grid"></div>
+                <span class="perfil-cover-badge"><i class="fas fa-leaf"></i> Ecosistema SILVAIN · JBP</span>
+            </div>
 
-        <!-- ===== IDENTIDAD + XP ===== -->
-        <section class="perfil-card">
-            <div class="perfil-identidad">
-                <div class="perfil-avatar"><i class="fas fa-tree"></i></div>
-                <div class="perfil-identidad-info">
-                    <h3 id="perfilDisplayName">Guardián Anónimo</h3>
-                    <p id="perfilRangoActual"><i class="fas fa-seedling"></i> Semilla Curiosa</p>
-                    <div class="perfil-nombre-form">
-                        <input type="text" id="perfilNombreInput" maxlength="40" placeholder="Escribe tu nombre completo (aparecerá en tu certificado)" aria-label="Nombre del guardián">
-                        <button class="perfil-btn" id="btnGuardarNombre"><i class="fas fa-floppy-disk"></i> Guardar</button>
+            <div class="perfil-hero-body">
+                <div class="perfil-avatar-wrap">
+                    <button type="button" class="perfil-avatar" id="btnAbrirAvatarPicker" title="Cambiar ícono de guardián" aria-label="Cambiar ícono de guardián">
+                        <i class="fas fa-tree" id="perfilAvatarIcon"></i>
+                        <span class="perfil-avatar-edit"><i class="fas fa-camera"></i></span>
+                    </button>
+                    <div class="perfil-avatar-popover" id="avatarPickerPopover" hidden>
+                        <p class="popover-title">Elige tu emblema</p>
+                        <div class="avatar-options" id="avatarOptions"></div>
                     </div>
+                </div>
+
+                <div class="perfil-identidad-info">
+                    <div class="perfil-name-row">
+                        <div>
+                            <h2 id="perfilDisplayName">Guardián Anónimo</h2>
+                            <div class="perfil-meta-row">
+                                <span id="perfilRangoActual" class="perfil-rango-pill"><i class="fas fa-seedling"></i> Semilla Curiosa</span>
+                                <span id="perfilFechaInicio" class="perfil-fecha-pill"><i class="far fa-calendar-check"></i> Guardián activo</span>
+                            </div>
+                        </div>
+                        <button type="button" class="perfil-btn ghost" id="btnToggleEditarNombre" aria-expanded="false">
+                            <i class="fas fa-pen"></i> <span>Editar nombre</span>
+                        </button>
+                    </div>
+
+                    <form class="perfil-nombre-form" id="perfilNombreForm" hidden>
+                        <div class="perfil-input-wrap">
+                            <i class="fas fa-user"></i>
+                            <input type="text" id="perfilNombreInput" maxlength="40" placeholder="Nombre completo (aparecerá en tu certificado)" aria-label="Nombre del guardián">
+                        </div>
+                        <button type="submit" class="perfil-btn" id="btnGuardarNombre"><i class="fas fa-check"></i> Guardar</button>
+                        <button type="button" class="perfil-btn ghost" id="btnCancelarNombre">Cancelar</button>
+                    </form>
                 </div>
             </div>
 
+            <!-- Barra de XP integrada -->
             <div class="perfil-xp-zona">
                 <div class="perfil-xp-cabecera">
-                    <span><i class="fas fa-bolt" style="color:#c9a227;"></i> Experiencia</span>
-                    <span id="perfilXPValor">0 XP</span>
+                    <span class="perfil-xp-title"><i class="fas fa-bolt"></i> Experiencia acumulada</span>
+                    <div class="perfil-xp-right">
+                        <span id="perfilXPPct" class="perfil-xp-pct">0%</span>
+                        <span id="perfilXPValor">0 XP</span>
+                    </div>
                 </div>
-                <div class="perfil-xp-barra"><div id="perfilXPBarFill"></div></div>
-                <span id="perfilXPLabel"></span>
+                <div class="perfil-xp-barra" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="perfilXPProgress">
+                    <div id="perfilXPBarFill"></div>
+                </div>
+                <div class="perfil-xp-footer">
+                    <span id="perfilXPLabel"></span>
+                    <span class="perfil-xp-hint">+100 XP árbol · +50 XP quiz</span>
+                </div>
             </div>
         </section>
 
-        <!-- ===== ESTADÍSTICAS ===== -->
-        <section class="perfil-stats-grid" id="perfilStatsGrid"></section>
+        <!-- ===== ESTADÍSTICAS (KPIs) ===== -->
+        <section class="perfil-stats-grid" id="perfilStatsGrid" aria-label="Resumen de progreso"></section>
+
+        <!-- ===== PESTAÑAS DE NAVEGACIÓN ===== -->
+        <div class="perfil-tabs" role="tablist" aria-label="Secciones del perfil">
+            <button type="button" class="perfil-tab active" role="tab" aria-selected="true" data-tab="todo">
+                <i class="fas fa-layer-group"></i> <span>Vista general</span>
+            </button>
+            <button type="button" class="perfil-tab" role="tab" aria-selected="false" data-tab="rangos">
+                <i class="fas fa-signal"></i> <span>Rangos</span>
+            </button>
+            <button type="button" class="perfil-tab" role="tab" aria-selected="false" data-tab="misiones">
+                <i class="fas fa-bullseye"></i> <span>Eco-Misiones</span>
+            </button>
+            <button type="button" class="perfil-tab" role="tab" aria-selected="false" data-tab="medallas">
+                <i class="fas fa-medal"></i> <span>Medallas</span>
+            </button>
+            <button type="button" class="perfil-tab" role="tab" aria-selected="false" data-tab="certificado">
+                <i class="fas fa-award"></i> <span>Certificado</span>
+            </button>
+        </div>
 
         <!-- ===== RANGOS ===== -->
-        <section class="perfil-card">
-            <h2><i class="fas fa-signal"></i> Evolución del Guardián — Rangos</h2>
+        <section class="perfil-card" data-section="rangos">
+            <div class="perfil-card-head">
+                <div>
+                    <h2><i class="fas fa-signal"></i> Evolución del Guardián</h2>
+                    <p class="perfil-card-sub">Sube de nivel escaneando árboles, aprobando quizzes y completando Eco-Misiones.</p>
+                </div>
+                <span class="perfil-counter-pill" id="perfilRangosCounter">Nivel 1 de 4</span>
+            </div>
             <div class="perfil-rangos-lista" id="perfilRangosLista"></div>
         </section>
 
         <!-- ===== ECO-MISIONES ===== -->
-        <section class="perfil-card">
-            <h2><i class="fas fa-bullseye"></i> Eco-Misiones Ambientales</h2>
+        <section class="perfil-card" data-section="misiones">
+            <div class="perfil-card-head">
+                <div>
+                    <h2><i class="fas fa-bullseye"></i> Eco-Misiones Ambientales</h2>
+                    <p class="perfil-card-sub">Retos de campo diseñados a partir del inventario forestal del colegio.</p>
+                </div>
+                <div class="perfil-filters" id="misionesFilters" aria-label="Filtrar misiones">
+                    <button type="button" class="filter-pill active" data-filter="todas">Todas</button>
+                    <button type="button" class="filter-pill" data-filter="pendientes">En curso</button>
+                    <button type="button" class="filter-pill" data-filter="completadas">Completadas</button>
+                </div>
+            </div>
             <div class="perfil-misiones-lista" id="perfilMisionesLista"></div>
         </section>
 
         <!-- ===== MEDALLAS ===== -->
-        <section class="perfil-card">
-            <h2><i class="fas fa-medal"></i> Colección de Medallas</h2>
+        <section class="perfil-card" data-section="medallas">
+            <div class="perfil-card-head">
+                <div>
+                    <h2><i class="fas fa-medal"></i> Colección de Medallas</h2>
+                    <p class="perfil-card-sub">Toca cualquier especie para consultar su estado en el inventario.</p>
+                </div>
+                <div class="perfil-filters-wrap">
+                    <span class="perfil-counter-pill" id="perfilMedallasCounter">0 / 28</span>
+                    <div class="perfil-filters" id="medallasFilters" aria-label="Filtrar medallas">
+                        <button type="button" class="filter-pill active" data-filter="todas">Todas</button>
+                        <button type="button" class="filter-pill" data-filter="unlocked">Obtenidas</button>
+                        <button type="button" class="filter-pill" data-filter="locked">Pendientes</button>
+                    </div>
+                </div>
+            </div>
             <div class="perfil-medallas-grid" id="perfilMedallasGrid"></div>
         </section>
 
         <!-- ===== CERTIFICADO ===== -->
-        <section class="perfil-card">
-            <h2><i class="fas fa-scroll"></i> Certificado Digital de Guardián del Bosque</h2>
+        <section class="perfil-card" data-section="certificado">
+            <div class="perfil-card-head">
+                <div>
+                    <h2><i class="fas fa-scroll"></i> Certificado Digital de Guardián del Bosque</h2>
+                    <p class="perfil-card-sub">Reconocimiento verificable con código único al completar el 100% de la ruta.</p>
+                </div>
+            </div>
             <div id="certificadoZona"></div>
             <div class="cert-acciones">
-                <button class="perfil-btn dorado" id="btnVerCertificado" disabled><i class="fas fa-award"></i> Ver mi Certificado</button>
+                <button type="button" class="perfil-btn dorado" id="btnVerCertificado" disabled><i class="fas fa-award"></i> Ver mi Certificado</button>
+            </div>
+        </section>
+
+        <!-- ===== RESPALDO DE PROGRESO (localStorage) ===== -->
+        <section class="perfil-card perfil-backup-card">
+            <div class="perfil-backup-info">
+                <h3><i class="fas fa-shield-halved"></i> Respaldo de tu progreso</h3>
+                <p>Tu avance se guarda en este dispositivo. Exporta una copia para no perderlo si cambias de celular o borras el navegador.</p>
+            </div>
+            <div class="perfil-backup-actions">
+                <button type="button" class="perfil-btn ghost" id="btnExportarProgreso"><i class="fas fa-file-export"></i> Exportar copia</button>
+                <label class="perfil-btn ghost perfil-file-label" for="inputImportarProgreso">
+                    <i class="fas fa-file-import"></i> Restaurar copia
+                </label>
+                <input type="file" id="inputImportarProgreso" accept="application/json,.json" hidden>
             </div>
         </section>
 
         <!-- Zona de pruebas (solo con ?demo=1 en la URL) -->
-        <section class="perfil-card" id="demoCard" style="display:none;">
+        <section class="perfil-card perfil-demo-card" id="demoCard" style="display:none;">
             <h2><i class="fas fa-flask"></i> Modo Demostración</h2>
-            <p>Pulsa para simular progreso completo y ver el certificado (no afecta tu datos reales hasta que recargues).</p>
-            <button class="perfil-btn" id="btnDemo"><i class="fas fa-play"></i> Simular progreso completo</button>
-            <button class="perfil-btn" id="btnDemoReset" style="background:#b03a2e;"><i class="fas fa-rotate-left"></i> Restaurar mi progreso real</button>
+            <p>Pulsa para simular progreso completo y ver el certificado (no afecta tus datos reales hasta que recargues).</p>
+            <div class="cert-acciones">
+                <button type="button" class="perfil-btn" id="btnDemo"><i class="fas fa-play"></i> Simular progreso completo</button>
+                <button type="button" class="perfil-btn danger" id="btnDemoReset"><i class="fas fa-rotate-left"></i> Restaurar mi progreso real</button>
+            </div>
         </section>
 
     </div>
@@ -127,13 +235,13 @@
 <!-- ===== MODAL DEL CERTIFICADO ===== -->
 <div class="certificado-modal" id="certificadoModal" role="dialog" aria-modal="true" aria-label="Certificado digital">
     <div class="certificado-modal-box">
-        <button class="certificado-modal-close" id="cerrarCertificadoModal" aria-label="Cerrar"><i class="fas fa-times"></i></button>
+        <button type="button" class="certificado-modal-close" id="cerrarCertificadoModal" aria-label="Cerrar"><i class="fas fa-times"></i></button>
         <canvas id="certificadoCanvas" width="1600" height="1130"></canvas>
         <img id="imgLogoColegioCert" src="./imagenes/logojbp1.png" alt="" style="display:none;">
         <img id="imgLogoProyectoCert" src="./imagenes/silvainjbp.png" alt="" style="display:none;">
         <div class="certificado-modal-acciones">
-            <button class="perfil-btn dorado" id="btnDescargarCertificado"><i class="fas fa-download"></i> Descargar PNG</button>
-            <button class="perfil-btn" id="btnImprimirCertificado"><i class="fas fa-print"></i> Imprimir / Guardar PDF</button>
+            <button type="button" class="perfil-btn dorado" id="btnDescargarCertificado"><i class="fas fa-download"></i> Descargar PNG</button>
+            <button type="button" class="perfil-btn" id="btnImprimirCertificado"><i class="fas fa-print"></i> Imprimir / Guardar PDF</button>
         </div>
     </div>
 </div>
@@ -157,7 +265,6 @@
     if (!card) return;
     card.style.display = 'block';
 
-    // Copia de seguridad del estado real
     var real = localStorage.getItem('silvain_medals');
 
     document.getElementById('btnDemo').addEventListener('click', function () {

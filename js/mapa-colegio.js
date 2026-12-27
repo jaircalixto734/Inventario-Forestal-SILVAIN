@@ -23,7 +23,7 @@ const JBP_ESPECIES = {
     },
     oiti: {
         nombre: 'Oití', nombreCientifico: 'Licania tomentosa', categoria: 'ornamental',
-        color: '#A349A4', imagen: './imagenes/oiti1.jpeg', ficha: 'oiti',
+        color: '#A349A4', imagen: './imagenes/oiti10.jpg', ficha: 'oiti',
         descripcion: 'Su copa densa y redondeada proporciona una sombra excelente, ideal para parques y andenes.'
     },
     limoncillo: {
@@ -38,7 +38,7 @@ const JBP_ESPECIES = {
     },
     palma_coco: {
         nombre: 'Palma de Coco', nombreCientifico: 'Cocos nucifera', categoria: 'frutal',
-        color: '#B97A57', imagen: './imagenes/coco1.jpeg', ficha: 'palma-de-coco',
+        color: '#B97A57', imagen: './imagenes/coco7.jpg', ficha: 'palma-de-coco',
         descripcion: 'Palma mundialmente conocida por su fruto, el agua de coco y su valor paisajístico inconfundible.'
     },
     palo_cruz: {
@@ -53,7 +53,7 @@ const JBP_ESPECIES = {
     },
     saman: {
         nombre: 'Samán', nombreCientifico: 'Samanea saman', categoria: 'maderable',
-        color: '#22B14C', imagen: './imagenes/saman9.jpeg', ficha: 'saman',
+        color: '#22B14C', imagen: './imagenes/saman12.jpg', ficha: 'saman',
         descripcion: 'El gigante protector del llano; su inmensa copa da refugio y sus hojas "duermen" de noche.'
     },
     gualanday: {
@@ -73,7 +73,7 @@ const JBP_ESPECIES = {
     },
     palma_real: {
         nombre: 'Palma Real', nombreCientifico: 'Roystonea regia', categoria: 'ornamental',
-        color: '#404144', imagen: './imagenes/real6.jpeg', ficha: 'palma-real',
+        color: '#404144', imagen: './imagenes/real11.jpg', ficha: 'palma-real',
         descripcion: 'Majestuosa palmera con capitel verde brillante; sus frutos "palmiche" son favoritos de loros y guacamayas.'
     },
 
@@ -115,7 +115,7 @@ const JBP_ESPECIES = {
     },
     palma_africana: {
         nombre: 'Palma Africana', nombreCientifico: 'Elaeis guineensis', categoria: 'frutal',
-        color: '#E67E22', imagen: './imagenes/africana1.jpeg', ficha: 'palma_africana',
+        color: '#E67E22', imagen: './imagenes/africana4.jpeg', ficha: 'palma_africana',
         descripcion: 'La palma africana de aceite es una planta tropical propia de climas cálidos, originaria del África occidental.'
     },
     adelfa_amarilla: {
@@ -130,22 +130,22 @@ const JBP_ESPECIES = {
     },
     vanarena: {
         nombre: 'Vanarena', nombreCientifico: 'Bougainvillea spectabilis', categoria: 'ornamental',
-        color: '#E91E63', imagen: './imagenes/vanarena1.jpeg', ficha: 'vanarena',
+        color: '#E91E63', imagen: './imagenes/vanarena12.jpg', ficha: 'vanarena',
         descripcion: 'Originaria de Brasil, pertenece a la familia Nyctaginaceae. Fue introducida a Europa por el explorador Louis Antoine de Bougainville.'
     },
     leucaena: {
         nombre: 'Leucaena', nombreCientifico: 'Leucaena leucocephala', categoria: 'ornamental',
-        color: '#9ACD32', imagen: './imagenes/XD.jpeg', ficha: 'leucaena',
+        color: '#9ACD32', imagen: './imagenes/leucaena1.jpg', ficha: 'leucaena',
         descripcion: 'Árbol originario de México y América Central, perteneciente a la familia Fabaceae. Ha sido introducida en muchas regiones tropicales del mundo.'
     },
     guamo: {
         nombre: 'Guamo', nombreCientifico: 'Inga edulis', categoria: 'nativo',
-        color: '#6B8E23', imagen: './imagenes/guama2.jpg', ficha: 'guama',
+        color: '#6B8E23', imagen: './imagenes/guama12.jpg', ficha: 'guama',
         descripcion: 'Especie nativa nodal de los bosques de galería: Inga edulis Mart. es nativa de amplia distribución neotropical, desde Honduras hasta Bolivia y sur de Brasil.'
     },
     flor_amarillo: {
         nombre: 'Flor Amarillo', nombreCientifico: 'Handroanthus chrysanthus', categoria: 'ornamental',
-        color: '#FFC300', imagen: './imagenes/XD.jpeg', ficha: 'araguaney',
+        color: '#FFC300', imagen: './imagenes/amarillo1.jpg', ficha: 'araguaney',
         descripcion: 'Especie nativa emblemática de los bosques secos neotropicales: Handroanthus chrysanthus (Jacq.) S.O.Grose. Florece con fuerza en la estación seca.'
     },
     almendro: {
@@ -341,7 +341,7 @@ const JBP_PUNTOS = [
   ['saman', 53.42, 62.83],
   ['gualanday', 49.52, 72.73],
   ['mango', 23.46, 88.28],
-  ['caracaro', 31.84, 93.14],
+  ['caracaro', 31.84, 93.14],   
   ['adelfa_amarilla', 94.53, 65.70],
   ['jambolan', 10.84, 72.87],
   ['maiz_tostado', 57.54, 61.13],
@@ -373,10 +373,10 @@ const JBP_PUNTOS = [
 /* La primera zona cuya condición coincida define el punto. */
 const JBP_ZONAS = [
     { id: 'norte',     nombre: 'Zona Norte · Auditorio y bloques de aulas',      test: (x, y) => y < 32 },
-    { id: 'occidente', nombre: 'Zona Occidente · Arboleda y bloques antiguos',   test: (x, y) => y >= 32 && x < 30 },
-    { id: 'centro',    nombre: 'Zona Centro · Plaza principal',                  test: (x, y) => y >= 32 && y < 62 && x >= 30 && x < 58 },
-    { id: 'oriente',   nombre: 'Zona Oriente · Bloque administrativo y labs.',   test: (x, y) => y >= 32 && y < 62 && x >= 58 },
-    { id: 'sur',       nombre: 'Zona Sur · Coliseo, patios y huerta',            test: (x, y) => y >= 62 && x >= 30 }
+    { id: 'occidente', nombre: 'Zona Occidente · Arboleda y bloque de salones',   test: (x, y) => y >= 32 && x < 30 },
+    { id: 'centro',    nombre: 'Zona Centro · Plazoleta principal',                  test: (x, y) => y >= 32 && y < 62 && x >= 30 && x < 58 },
+    { id: 'oriente',   nombre: 'Zona Oriente · Bloque salones y edificio azul.',   test: (x, y) => y >= 32 && y < 62 && x >= 58 },
+    { id: 'sur',       nombre: 'Zona Sur · Polideportivo, patios y edificio de naturales',            test: (x, y) => y >= 62 && x >= 30 }
 ];
 
 function zonaDePunto(x, y) {
